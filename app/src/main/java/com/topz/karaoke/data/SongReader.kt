@@ -14,7 +14,7 @@ object SongReader {
     fun read(song: Song): ByteArray {
         val entry = song.entry ?: return File(song.path).readBytes()
         val zip = zipFor(song.path)
-        val ze = zip.getEntry(entry) ?: throw FileNotFoundException("$entry sa ${song.path}")
+        val ze = zip.getEntry(entry) ?: throw FileNotFoundException("$entry in ${song.path}")
         return zip.getInputStream(ze).use { it.readBytes() }
     }
 

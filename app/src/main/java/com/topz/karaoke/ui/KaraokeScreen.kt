@@ -65,33 +65,26 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
     val position = (player.positionMs - vm.lyricsOffsetMs).coerceAtLeast(0L)
     var showQueue by remember { mutableStateOf(false) }
 
-    val showVideo = vm.videoActive && vm.videoFiles.isNotEmpty() && song != null &&
-        player.status != PlayerStatus.ERROR
 
     Box(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(KColors.Navy, KColors.NavyLight)))
     ) {
-        if (showVideo) {
-            VideoBackground(vm.videoFiles, Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = vm.videoDimPercent / 100f)))
-        }
-
         Box(
             Modifier.fillMaxSize().padding(horizontal = 24.dp),
             contentAlignment = Alignment.Center
         ) {
             if (song == null) {
-                CenterMessage("🎤 OpenKaraoke", "Pindutin ang bubble (123) at i-type ang numero ng kanta.")
+                CenterMessage("🎤 OpenKaraoke", "Tap the bubble (123) and type the song number.")
             } else if (player.status == PlayerStatus.ERROR) {
-                CenterMessage("May error", player.errorMessage ?: "")
+                CenterMessage("Error", player.errorMessage ?: "")
             } else if (player.introActive) {
                 IntroCard(song)
             } else if (lyrics == null) {
-                CenterMessage(song.title, "Nilo-load...")
+                CenterMessage(song.title, "Loading...")
             } else if (lyrics.lines.isEmpty()) {
-                CenterMessage("♪ ${song.title} ♪", "Walang lyrics ang kantang ito.")
+                CenterMessage("♪ ${song.title} ♪", "This song has no lyrics.")
             } else {
                 // Position: Center (default) o Bottom
                 val atBottom = vm.lyricsPosition == LyricsPosition.BOTTOM
@@ -274,13 +267,13 @@ private fun QueuePeekDialog(vm: KaraokeViewModel, onDismiss: () -> Unit) {
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(
-                    "Susunod na kanta (${vm.queue.size})",
+                    "Up next (${vm.queue.size})",
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium
                 )
                 if (vm.queue.isEmpty()) {
-                    Text("Walang nakapila.", color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp))
+                    Text("The queue is empty.", color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp))
                 }
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
                     itemsIndexed(vm.queue) { index, song ->
@@ -302,7 +295,7 @@ private fun QueuePeekDialog(vm: KaraokeViewModel, onDismiss: () -> Unit) {
                         }
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("Isara") }
+                TextButton(onClick = onDismiss) { Text("Close") }
             }
         }
     }

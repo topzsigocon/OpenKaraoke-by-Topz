@@ -6,7 +6,6 @@ import java.io.File
 enum class FileKind(val folder: String, val extensions: Set<String>) {
     SONG("songs", setOf("mid", "midi", "kar", "zip")), // puwedeng zip na may lamang MIDI
     SOUNDFONT("soundfonts", setOf("sf2")),
-    VIDEO("videos", setOf("mp4", "mkv", "webm", "3gp"))
 }
 
 /** sizeBytes ay 0 na lang (hindi na kinukuha) para bumilis ang pag-scan ng libo-libong file. */

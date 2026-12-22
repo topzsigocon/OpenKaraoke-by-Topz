@@ -110,9 +110,6 @@ dependencies {
     // Para sa pagpili ng folder (Storage Access Framework)
     implementation("androidx.documentfile:documentfile:1.0.1")
 
-    // Video player para sa background video
-    implementation("androidx.media3:media3-exoplayer:1.4.1")
-    implementation("androidx.media3:media3-ui:1.4.1")
 
     // Oboe: low-latency na mic input/output (echo/reverb)
     implementation("com.google.oboe:oboe:1.9.0")

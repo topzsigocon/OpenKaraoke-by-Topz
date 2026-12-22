@@ -79,18 +79,10 @@ fun LyricsScreen(song: Song, vm: KaraokeViewModel, onBack: () -> Unit) {
         }
     }
 
-    val showVideo = vm.videoActive && vm.videoFiles.isNotEmpty() && isCurrent &&
-        (player.status == PlayerStatus.PLAYING || player.status == PlayerStatus.PAUSED)
-
     Box(Modifier.fillMaxSize()) {
-    if (showVideo) {
-        VideoBackground(vm.videoFiles, Modifier.fillMaxSize())
-        // Madilim na takip para mabasa ang lyrics sa ibabaw ng video
-        Box(Modifier.fillMaxSize().background(KColors.Navy.copy(alpha = 0.6f)))
-    }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("← Bumalik") }
+            TextButton(onClick = onBack) { Text("← Back") }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { vm.toggleFavorite(song) }) {
                 Text(if (vm.isFavorite(song)) "★" else "☆", fontSize = 22.sp)
@@ -109,7 +101,7 @@ fun LyricsScreen(song: Song, vm: KaraokeViewModel, onBack: () -> Unit) {
         val sub = listOfNotNull(
             song.number?.let { SongNumberFormat.format(it) },
             song.artist,
-            if (song.entry != null) "mula sa zip" else null
+            if (song.entry != null) "from zip" else null
         ).joinToString(" • ")
         if (sub.isNotEmpty()) {
             Text(sub, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
@@ -117,10 +109,10 @@ fun LyricsScreen(song: Song, vm: KaraokeViewModel, onBack: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         when (val s = state) {
-            is LoadState.Loading -> Text("Binabasa ang kanta...", color = KColors.CreamDim)
+            is LoadState.Loading -> Text("Reading song...", color = KColors.CreamDim)
             is LoadState.Failed -> NoticeCard(
-                message = "Hindi mabasa ang kanta: ${s.message}",
-                buttonText = "Bumalik",
+                message = "Could not read song: ${s.message}",
+                buttonText = "Back",
                 onClick = onBack
             )
             is LoadState.Ready -> LyricsView(s, song, vm, isCurrent)
@@ -146,10 +138,10 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
     val sourceLabel = when (lyrics.source) {
         Lyrics.Source.LYRIC_EVENTS -> "lyric events"
         Lyrics.Source.TEXT_EVENTS -> "text events (KAR)"
-        Lyrics.Source.NONE -> "walang lyrics"
+        Lyrics.Source.NONE -> "no lyrics"
     }
     Text(
-        "Haba ${formatMs(lyrics.durationMs)} • ${lyrics.lines.size} linya • $sourceLabel • " +
+        "Length ${formatMs(lyrics.durationMs)} • ${lyrics.lines.size} lines • $sourceLabel • " +
             "${ready.trackCount} track (format ${ready.format})",
         color = KColors.CreamDim,
         style = MaterialTheme.typography.bodySmall
@@ -162,13 +154,13 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
     if (isCurrent) {
         PlayerControls(player, vm.lyricsOffsetMs) { vm.changeLyricsOffset(it) }
     } else {
-        Button(onClick = { vm.playNow(song) }) { Text("▶ I-play ngayon") }
+        Button(onClick = { vm.playNow(song) }) { Text("▶ Play now") }
     }
     if (isCurrent) {
         TextButton(onClick = { micOpen = !micOpen }) {
             Text(
-                (if (micOpen) "🎙 Itago ang mic" else "🎙 Mic echo/reverb") +
-                    (if (vm.micEnabled) " (naka-on)" else "")
+                (if (micOpen) "🎙 Hide mic" else "🎙 Mic echo/reverb") +
+                    (if (vm.micEnabled) " (on)" else "")
             )
         }
         if (micOpen) MicPanel(vm)
@@ -177,7 +169,7 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
 
     if (lyrics.lines.isEmpty()) {
         Text(
-            "Walang lyrics na nakita sa MIDI na ito. (Kailangan ng Lyric o Text events.)",
+            "No lyrics found in this MIDI. (Needs Lyric or Text events.)",
             color = KColors.Cream
         )
         return
@@ -210,8 +202,8 @@ private fun PlayerControls(player: Player, syncMs: Int, onSyncChange: (Int) -> U
         Spacer(Modifier.width(12.dp))
         Text(
             text = when (status) {
-                PlayerStatus.LOADING -> "Nilo-load ang SoundFont..."
-                PlayerStatus.ERROR -> "May error"
+                PlayerStatus.LOADING -> "Loading SoundFont..."
+                PlayerStatus.ERROR -> "Error"
                 else -> "${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
             },
             color = KColors.Gold,
@@ -256,7 +248,7 @@ private fun PlayerControls(player: Player, syncMs: Int, onSyncChange: (Int) -> U
         }
 
         Stepper(
-            label = "Sync ng lyrics",
+            label = "Lyrics sync",
             value = "$syncMs ms",
             onMinus = { onSyncChange(-25) },
             onPlus = { onSyncChange(25) }
@@ -266,14 +258,14 @@ private fun PlayerControls(player: Player, syncMs: Int, onSyncChange: (Int) -> U
         if (melody != null) {
             val melodyMuted = melody in player.mutedChannels
             OutlinedButton(onClick = { player.toggleMute(melody) }) {
-                Text(if (melodyMuted) "🎤 Ibalik ang melody" else "🎤 I-mute ang melody (karaoke)")
+                Text(if (melodyMuted) "🎤 Restore melody" else "🎤 Mute melody (karaoke)")
             }
             Spacer(Modifier.height(4.dp))
         }
 
         if (player.channels.isNotEmpty()) {
             Text(
-                "I-mute ang channel (hal. ang melody para sa karaoke):",
+                "Mute channels (e.g. the melody for karaoke):",
                 color = KColors.CreamDim,
                 style = MaterialTheme.typography.bodySmall
             )

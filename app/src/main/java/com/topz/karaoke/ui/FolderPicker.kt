@@ -67,9 +67,9 @@ fun FolderPickerDialog(
             border = BorderStroke(1.dp, KColors.GoldDim)
         ) {
             Column(Modifier.padding(16.dp)) {
-                Text("Pumili ng folder", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text("Choose folder", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    current?.absolutePath ?: "Mga storage",
+                    current?.absolutePath ?: "Storage devices",
                     color = KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
@@ -81,7 +81,7 @@ fun FolderPickerDialog(
                     if (c != null) {
                         item {
                             Text(
-                                "⬆ Pataas",
+                                "⬆ Up",
                                 color = KColors.Gold,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -105,17 +105,17 @@ fun FolderPickerDialog(
                         )
                     }
                     if (folders.isEmpty() && c != null) {
-                        item { Text("(Walang subfolder)", color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp)) }
+                        item { Text("(No subfolders)", color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp)) }
                     }
                 }
 
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onDismiss) { Text("Kanselahin") }
+                    TextButton(onClick = onDismiss) { Text("Cancel") }
                     Row(Modifier.weight(1f)) {}
                     Button(
                         enabled = current != null,
                         onClick = { current?.let { onPick(it.absolutePath) } }
-                    ) { Text("Piliin ito") }
+                    ) { Text("Select this") }
                 }
             }
         }
