@@ -65,26 +65,33 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
     val position = (player.positionMs - vm.lyricsOffsetMs).coerceAtLeast(0L)
     var showQueue by remember { mutableStateOf(false) }
 
+    val showVideo = vm.videoActive && vm.videoFiles.isNotEmpty() && song != null &&
+        player.status != PlayerStatus.ERROR
 
     Box(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(KColors.Navy, KColors.NavyLight)))
     ) {
+        if (showVideo) {
+            VideoBackground(vm.videoFiles, Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = vm.videoDimPercent / 100f)))
+        }
+
         Box(
             Modifier.fillMaxSize().padding(horizontal = 24.dp),
             contentAlignment = Alignment.Center
         ) {
             if (song == null) {
-                CenterMessage("OpenKaraoke", "Tap the bubble (123) and type the song number.")
+                CenterMessage("🎤 OpenKaraoke", "Pindutin ang bubble (123) at i-type ang numero ng kanta.")
             } else if (player.status == PlayerStatus.ERROR) {
-                CenterMessage("Error", player.errorMessage ?: "")
+                CenterMessage("May error", player.errorMessage ?: "")
             } else if (player.introActive) {
                 IntroCard(song)
             } else if (lyrics == null) {
-                CenterMessage(song.title, "Loading...")
+                CenterMessage(song.title, "Nilo-load...")
             } else if (lyrics.lines.isEmpty()) {
-                CenterMessage("♪ ${song.title} ♪", "This song has no lyrics.")
+                CenterMessage("♪ ${song.title} ♪", "Walang lyrics ang kantang ito.")
             } else {
                 // Position: Center (default) o Bottom
                 val atBottom = vm.lyricsPosition == LyricsPosition.BOTTOM
@@ -111,7 +118,7 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
             Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            OverlayChip("UI", gold = false) { vm.exitKaraokeMode() }
+            OverlayChip("☰ UI", gold = false) { vm.exitKaraokeMode() }
             // Maliit na pamagat ng kasalukuyang kanta (nakatago habang ipinapakita ang malaking pamagat sa intro)
             Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                 if (song != null && !player.introActive && vm.showTopTitle) {
@@ -267,13 +274,13 @@ private fun QueuePeekDialog(vm: KaraokeViewModel, onDismiss: () -> Unit) {
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(
-                    "Up next (${vm.queue.size})",
+                    "Susunod na kanta (${vm.queue.size})",
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium
                 )
                 if (vm.queue.isEmpty()) {
-                    Text("The queue is empty.", color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp))
+                    Text("Walang nakapila.", color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp))
                 }
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
                     itemsIndexed(vm.queue) { index, song ->
@@ -289,13 +296,13 @@ private fun QueuePeekDialog(vm: KaraokeViewModel, onDismiss: () -> Unit) {
                                 }
                             }
                             if (index > 0) {
-                                TextButton(onClick = { vm.moveToTop(index) }) { AppIcon("up") }
+                                TextButton(onClick = { vm.moveToTop(index) }) { Text("▲") }
                             }
-                            TextButton(onClick = { vm.removeFromQueue(index) }) { AppIcon("close") }
+                            TextButton(onClick = { vm.removeFromQueue(index) }) { Text("✕") }
                         }
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text("Isara") }
             }
         }
     }

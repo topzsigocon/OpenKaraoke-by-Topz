@@ -116,9 +116,9 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                     NowPlayingBar(vm) { player.song?.let { openSong = it } }
                     NavigationBar(containerColor = KColors.NavySurface) {
                         val items = listOf(
-                            "library" to "Library",
-                            "queue" to "Queue (${vm.queue.size})",
-                            "settings" to "Settings"
+                            "🎵" to "Library",
+                            "📋" to "Queue (${vm.queue.size})",
+                            "⚙️" to "Settings"
                         )
                         items.forEachIndexed { i, item ->
                             NavigationBarItem(
@@ -127,7 +127,7 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                                     tab = i
                                     openSong = null
                                 },
-                                icon = { AppIcon(item.first) },
+                                icon = { Text(item.first) },
                                 label = { Text(item.second) }
                             )
                         }
@@ -174,10 +174,10 @@ private fun NowPlayingBar(vm: KaraokeViewModel, onOpen: () -> Unit) {
     if (song == null || player.status == PlayerStatus.IDLE) return
 
     val statusText = when (player.status) {
-        PlayerStatus.LOADING -> "Loading..."
-        PlayerStatus.PLAYING -> "Playing • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
-        PlayerStatus.PAUSED -> "Paused • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
-        PlayerStatus.ERROR -> "Error — tap to view"
+        PlayerStatus.LOADING -> "Nilo-load..."
+        PlayerStatus.PLAYING -> "Tumutugtog • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
+        PlayerStatus.PAUSED -> "Naka-pause • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
+        PlayerStatus.ERROR -> "May error — pindutin para makita"
         PlayerStatus.IDLE -> ""
     }
 
@@ -199,12 +199,12 @@ private fun NowPlayingBar(vm: KaraokeViewModel, onOpen: () -> Unit) {
             )
             Text(statusText, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
-        TextButton(onClick = { vm.enterKaraokeMode() }) { AppIcon("karaoke") }
+        TextButton(onClick = { vm.enterKaraokeMode() }) { Text("📺", fontSize = 22.sp) }
         TextButton(
             onClick = { player.togglePlayPause() },
             enabled = player.status == PlayerStatus.PLAYING || player.status == PlayerStatus.PAUSED
-        ) { AppIcon(if (player.status == PlayerStatus.PLAYING) "pause" else "play") }
-        TextButton(onClick = { vm.skip() }) { AppIcon("next") }
+        ) { Text(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶", fontSize = 22.sp) }
+        TextButton(onClick = { vm.skip() }) { Text("⏭", fontSize = 22.sp) }
     }
 }
 
@@ -218,7 +218,7 @@ private fun AppHeader() {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AppIcon("mic", tint = KColors.Gold)
+        Text("🎤", fontSize = 22.sp)
         Text(
             text = "  OpenKaraoke",
             color = KColors.Gold,

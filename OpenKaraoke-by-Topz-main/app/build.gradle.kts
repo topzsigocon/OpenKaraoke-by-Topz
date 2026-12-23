@@ -15,7 +15,7 @@ android {
         applicationId = "com.topz.karaoke"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
+        versionCode = 1
         versionName = "0.1.0"
 
         // Para sa NDK (FluidSynth/Oboe). Piliin lang ang kailangan para mas maliit ang APK.
@@ -95,7 +95,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
@@ -111,6 +110,9 @@ dependencies {
     // Para sa pagpili ng folder (Storage Access Framework)
     implementation("androidx.documentfile:documentfile:1.0.1")
 
+    // Video player para sa background video
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-ui:1.4.1")
 
     // Oboe: low-latency na mic input/output (echo/reverb)
     implementation("com.google.oboe:oboe:1.9.0")

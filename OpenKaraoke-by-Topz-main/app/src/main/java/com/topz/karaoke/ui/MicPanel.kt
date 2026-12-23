@@ -45,9 +45,9 @@ fun MicPanel(vm: KaraokeViewModel) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { AppIcon("mic", tint = KColors.Gold); Text("  Mic echo / reverb", color = KColors.Cream, fontWeight = FontWeight.Bold) }
+                Text("🎙 Mic echo / reverb", color = KColors.Cream, fontWeight = FontWeight.Bold)
                 Text(
-                    "Use headphones or a wired mic to avoid speaker feedback.",
+                    "Gumamit ng headphones o wired na mic para hindi humiyaw (feedback) ang speaker.",
                     color = KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -113,8 +113,8 @@ private fun MicSlider(label: String, value: Float, onChange: (Float) -> Unit) {
 
 /** (pangalan, reverb, echo) */
 private val MIC_PRESETS = listOf(
-    Triple("Room", 0.25f, 0.10f),
-    Triple("Hall", 0.65f, 0.25f),
+    Triple("Kuwarto", 0.25f, 0.10f),
+    Triple("Bulwagan", 0.65f, 0.25f),
     Triple("Studio", 0.15f, 0.05f),
     Triple("Echo", 0.30f, 0.60f)
 )

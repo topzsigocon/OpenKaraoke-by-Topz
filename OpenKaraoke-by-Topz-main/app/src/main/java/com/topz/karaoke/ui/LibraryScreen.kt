@@ -64,19 +64,19 @@ fun LibraryScreen(
 
         if (!vm.hasAccess) {
             NoticeCard(
-                message = "Storage access is needed to read songs on the SD card.",
-                buttonText = "Grant access",
+                message = "Kailangan ng access sa storage para mabasa ang mga kanta sa SD card.",
+                buttonText = "Bigyan ng access",
                 onClick = onRequestAccess
             )
             return@Column
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChipButton("All", filter == LibraryFilter.ALL, Modifier.weight(1f)) { filter = LibraryFilter.ALL }
-            FilterChipButton("Favorites", filter == LibraryFilter.FAVORITES, Modifier.weight(1f)) {
+            FilterChipButton("Lahat", filter == LibraryFilter.ALL, Modifier.weight(1f)) { filter = LibraryFilter.ALL }
+            FilterChipButton("★ Paborito", filter == LibraryFilter.FAVORITES, Modifier.weight(1f)) {
                 filter = LibraryFilter.FAVORITES
             }
-            FilterChipButton("Recent", filter == LibraryFilter.HISTORY, Modifier.weight(1f)) {
+            FilterChipButton("🕘 Kamakailan", filter == LibraryFilter.HISTORY, Modifier.weight(1f)) {
                 filter = LibraryFilter.HISTORY
             }
         }
@@ -87,43 +87,43 @@ fun LibraryScreen(
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("Search: number, title, artist") },
+            placeholder = { Text("Hanapin: numero, pamagat, artist") },
             colors = fieldColors()
         )
         Spacer(Modifier.height(8.dp))
 
-        val zipNote = if (vm.zipSongCount > 0) " (${vm.zipSongCount} from zip)" else ""
+        val zipNote = if (vm.zipSongCount > 0) " (${vm.zipSongCount} mula sa zip)" else ""
         val status = when {
-            filter == LibraryFilter.FAVORITES -> "${results.size} favorites"
-            filter == LibraryFilter.HISTORY -> "${results.size} recently sung"
-            vm.scanning -> "Scanning... ${vm.scanProgress} found"
+            filter == LibraryFilter.FAVORITES -> "${results.size} paborito"
+            filter == LibraryFilter.HISTORY -> "${results.size} kamakailang kinanta"
+            vm.scanning -> "Nag-i-scan... ${vm.scanProgress} na ang nahanap"
             query.isBlank() ->
-                "${vm.songs.size} songs$zipNote" +
-                    (if (vm.songs.size > results.size) " • showing first ${results.size}, search for more" else "")
-            else -> "${results.size} matches of ${vm.songs.size} songs"
+                "${vm.songs.size} na kanta$zipNote" +
+                    (if (vm.songs.size > results.size) " • unang ${results.size} ang ipinapakita, mag-search para sa iba" else "")
+            else -> "${results.size} tugma sa ${vm.songs.size} na kanta"
         }
         Text(status, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
 
         if (!vm.scanning && vm.songs.isEmpty()) {
             NoticeCard(
-                message = "No songs found. Put .mid / .kar files (or a zip with MIDI) in " +
-                    "OpenKaraoke/songs, or choose your own folder.",
-                buttonText = "Choose folder",
+                message = "Walang nahanap na kanta. Ilagay ang .mid / .kar (o zip na may MIDI) sa folder na " +
+                    "OpenKaraoke/songs, o piliin ang sarili mong folder.",
+                buttonText = "Pumili ng folder",
                 onClick = onOpenSettings
             )
             return@Column
         }
 
         if (filter == LibraryFilter.HISTORY && vm.history.isNotEmpty()) {
-            TextButton(onClick = { vm.clearHistory() }) { Text("Clear history") }
+            TextButton(onClick = { vm.clearHistory() }) { Text("Burahin ang history") }
         }
         if (filter != LibraryFilter.ALL && results.isEmpty()) {
             Text(
                 if (filter == LibraryFilter.FAVORITES) {
-                    "No favorites yet. Tap ☆ on a song to add it here."
+                    "Wala pang paborito. Pindutin ang ☆ sa isang kanta para idagdag dito."
                 } else {
-                    "No history yet. Songs you play appear here."
+                    "Wala pang history. Lalabas dito ang mga kantang pinatugtog mo."
                 },
                 color = KColors.CreamDim
             )
@@ -141,7 +141,7 @@ fun LibraryScreen(
                     onOpen = { onOpenSong(song) }
                 ) {
                     vm.enqueue(song)
-                    Toast.makeText(context, "Added: ${song.title}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Naidagdag: ${song.title}", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -188,7 +188,7 @@ private fun SongRow(
             Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onToggleFavorite),
             contentAlignment = Alignment.Center
         ) {
-            AppIcon(if (favorite) "favorite" else "favorite_border", tint = KColors.Gold)
+            Text(if (favorite) "★" else "☆", color = KColors.Gold, fontSize = 22.sp)
         }
         Button(onClick = onAdd, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+ Queue") }
     }

@@ -135,18 +135,18 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Controller (drag)",
+                    "☰  Controller (hilahin)",
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).padding(vertical = 6.dp)
                 )
-                TextButton(onClick = onClose) { AppIcon("close") }
+                TextButton(onClick = onClose) { Text("✕") }
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeChip("Number", mode == 0, Modifier.weight(1f)) { mode = 0 }
-                ModeChip("Search", mode == 1, Modifier.weight(1f)) { mode = 1 }
-                ModeChip("Controls", mode == 2, Modifier.weight(1f)) { mode = 2 }
+                ModeChip("Numero", mode == 0, Modifier.weight(1f)) { mode = 0 }
+                ModeChip("Hanapin", mode == 1, Modifier.weight(1f)) { mode = 1 }
+                ModeChip("Kontrol", mode == 2, Modifier.weight(1f)) { mode = 2 }
             }
             Spacer(Modifier.height(10.dp))
 
@@ -164,9 +164,9 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                 )
                 Text(
                     text = when {
-                        digits.isEmpty() -> "Type the song number"
+                        digits.isEmpty() -> "I-type ang numero ng kanta"
                         match != null -> match.title + (match.artist?.let { " — $it" } ?: "")
-                        else -> "No song numbered $digits"
+                        else -> "Walang kantang may numerong $digits"
                     },
                     color = if (match != null) KColors.Cream else KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall,
@@ -195,10 +195,10 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                                     "OK" -> {
                                         if (match != null) {
                                             vm.enqueue(match)
-                                            message = "Added: ${match.title}"
+                                            message = "Naidagdag: ${match.title}"
                                             digits = ""
                                         } else {
-                                            message = "No song with that number"
+                                            message = "Walang kantang may ganyang numero"
                                         }
                                     }
                                     else -> {
@@ -209,7 +209,7 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                                             val found = digits.toIntOrNull()?.let { vm.findByNumber(it) }
                                             if (found != null) {
                                                 vm.enqueue(found)
-                                                message = "Added: ${found.title}"
+                                                message = "Naidagdag: ${found.title}"
                                                 digits = ""
                                             }
                                         }
@@ -225,7 +225,7 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("Title, artist, number") },
+                    placeholder = { Text("Pamagat, artist, numero") },
                     colors = fieldColors()
                 )
                 Spacer(Modifier.height(6.dp))
@@ -248,7 +248,7 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                             Button(
                                 onClick = {
                                     vm.enqueue(song)
-                                    message = "Added: ${song.title}"
+                                    message = "Naidagdag: ${song.title}"
                                 },
                                 contentPadding = PaddingValues(horizontal = 10.dp)
                             ) { Text("+") }
@@ -317,20 +317,6 @@ private fun KeyButton(label: String, accent: Boolean, modifier: Modifier, onClic
     }
 }
 
-@Composable
-private fun KeyIconButton(name: String, accent: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Box(
-        modifier
-            .height(48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (accent) KColors.Gold else KColors.NavyLight)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        AppIcon(name, tint = if (accent) KColors.Navy else KColors.Cream)
-    }
-}
-
 /** Kontrol ng pagtugtog sa loob ng bubble: pause/resume, susunod, stop, at Hide/Show UI. */
 @Composable
 private fun ControlTab(vm: KaraokeViewModel) {
@@ -338,7 +324,7 @@ private fun ControlTab(vm: KaraokeViewModel) {
     val song = player.song
 
     Text(
-        song?.title ?: "Nothing playing",
+        song?.title ?: "Walang tumutugtog",
         color = KColors.Cream,
         fontWeight = FontWeight.Bold,
         maxLines = 2,
@@ -347,10 +333,10 @@ private fun ControlTab(vm: KaraokeViewModel) {
     )
     Text(
         when (player.status) {
-            PlayerStatus.LOADING -> "Loading..."
-            PlayerStatus.PLAYING -> "Playing • ${formatMs(player.positionMs)}"
-            PlayerStatus.PAUSED -> "Paused • ${formatMs(player.positionMs)}"
-            PlayerStatus.ERROR -> "Error"
+            PlayerStatus.LOADING -> "Nilo-load..."
+            PlayerStatus.PLAYING -> "Tumutugtog • ${formatMs(player.positionMs)}"
+            PlayerStatus.PAUSED -> "Naka-pause • ${formatMs(player.positionMs)}"
+            PlayerStatus.ERROR -> "May error"
             PlayerStatus.IDLE -> ""
         },
         color = KColors.CreamDim,
@@ -358,15 +344,15 @@ private fun ControlTab(vm: KaraokeViewModel) {
     )
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        KeyIconButton(if (player.status == PlayerStatus.PLAYING) "pause" else "play", accent = true, modifier = Modifier.weight(1f)) {
+        KeyButton(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶", accent = true, modifier = Modifier.weight(1f)) {
             player.togglePlayPause()
         }
-        KeyIconButton("next", accent = false, modifier = Modifier.weight(1f)) { vm.skip() }
-        KeyIconButton("stop", accent = false, modifier = Modifier.weight(1f)) { player.stop() }
+        KeyButton("⏭", accent = false, modifier = Modifier.weight(1f)) { vm.skip() }
+        KeyButton("⏹", accent = false, modifier = Modifier.weight(1f)) { player.stop() }
     }
     Spacer(Modifier.height(8.dp))
     ModeChip(
-        if (vm.karaokeMode) "Show UI" else "Hide UI (Karaoke Mode)",
+        if (vm.karaokeMode) "Ipakita ang UI" else "Itago ang UI (Karaoke Mode)",
         false,
         Modifier.fillMaxWidth()
     ) { vm.toggleKaraokeMode() }

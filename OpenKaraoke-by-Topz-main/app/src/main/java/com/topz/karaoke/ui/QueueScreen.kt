@@ -42,32 +42,32 @@ fun QueueScreen(vm: KaraokeViewModel) {
                 .background(KColors.NavyLight)
                 .padding(16.dp)
         ) {
-            Text("Now playing", color = KColors.Gold, fontWeight = FontWeight.Bold)
+            Text("Ngayong tumutugtog", color = KColors.Gold, fontWeight = FontWeight.Bold)
             val now = player.song
             Text(
-                text = now?.title ?: "None yet",
+                text = now?.title ?: "Wala pa",
                 color = KColors.Cream,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             if (player.status == PlayerStatus.ERROR) {
-                Text(player.errorMessage ?: "Error", color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
+                Text(player.errorMessage ?: "May error", color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (now == null) {
                     Button(onClick = { vm.playNextFromQueue() }, enabled = vm.queue.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { AppIcon("play"); Text(" Start queue") }
+                        Text("▶ Simulan ang queue")
                     }
                 } else {
                     Button(
                         onClick = { player.togglePlayPause() },
                         enabled = player.status == PlayerStatus.PLAYING || player.status == PlayerStatus.PAUSED
-                    ) { AppIcon(if (player.status == PlayerStatus.PLAYING) "pause" else "play") }
+                    ) { Text(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶") }
                     Spacer(Modifier.width(8.dp))
-                    OutlinedButton(onClick = { vm.skip() }) { Row(verticalAlignment = Alignment.CenterVertically) { AppIcon("next"); Text(" Next") } }
+                    OutlinedButton(onClick = { vm.skip() }) { Text("⏭ Susunod") }
                     Spacer(Modifier.width(8.dp))
-                    OutlinedButton(onClick = { player.stop() }) { AppIcon("stop") }
+                    OutlinedButton(onClick = { player.stop() }) { Text("⏹") }
                 }
             }
         }
@@ -75,22 +75,22 @@ fun QueueScreen(vm: KaraokeViewModel) {
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Up next (${vm.queue.size})",
+                "Susunod (${vm.queue.size})",
                 color = KColors.Gold,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
             if (vm.queue.size > 1) {
-                TextButton(onClick = { vm.shuffleQueue() }) { Row(verticalAlignment = Alignment.CenterVertically) { AppIcon("shuffle"); Text(" Shuffle") } }
+                TextButton(onClick = { vm.shuffleQueue() }) { Text("🔀 Kalituhin") }
             }
             if (vm.queue.isNotEmpty()) {
-                TextButton(onClick = { vm.clearQueue() }) { Text("Clear all") }
+                TextButton(onClick = { vm.clearQueue() }) { Text("Burahin lahat") }
             }
         }
 
         if (vm.queue.isEmpty()) {
             Text(
-                "No songs in the queue. Pick from the Library or use the floating controller.",
+                "Walang kanta sa queue. Pumili sa Library o gamitin ang floating controller.",
                 color = KColors.CreamDim,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -122,10 +122,10 @@ fun QueueScreen(vm: KaraokeViewModel) {
                         }
                     }
                     if (index > 0) {
-                        TextButton(onClick = { vm.moveToTop(index) }) { AppIcon("up") }
+                        TextButton(onClick = { vm.moveToTop(index) }) { Text("▲") }
                     }
-                    TextButton(onClick = { vm.playQueueItem(index) }) { AppIcon("play") }
-                    TextButton(onClick = { vm.removeFromQueue(index) }) { AppIcon("close") }
+                    TextButton(onClick = { vm.playQueueItem(index) }) { Text("▶") }
+                    TextButton(onClick = { vm.removeFromQueue(index) }) { Text("✕") }
                 }
             }
         }

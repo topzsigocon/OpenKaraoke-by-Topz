@@ -19,7 +19,3 @@ Hindi kasama sa app. Ang mga kanta (musika at lyrics) ay may copyright ng kani-k
 ## Oboe
 Google. Apache License 2.0. https://github.com/google/oboe
 Ginagamit para sa low-latency na mic input/output (echo/reverb); kinukuha mula sa Google Maven.
-
-## Material Icons for Jetpack Compose
-Google. Apache License 2.0. https://developer.android.com/develop/ui/compose/graphics/images/material
-Ginagamit ang vector icon set para sa pare-parehong UI iconography.
