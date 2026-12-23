@@ -31,6 +31,13 @@ class SettingsStore(context: Context) : SongPrefsStore {
         this.prefs.edit().putString("song:$songKey", prefs.encode()).apply()
     }
 
+    /** Background video sa likod ng lyrics. */
+    fun getVideoEnabled(): Boolean = prefs.getBoolean("video_enabled", true)
+
+    fun setVideoEnabled(value: Boolean) {
+        prefs.edit().putBoolean("video_enabled", value).apply()
+    }
+
     /** Pagkaantala ng lyrics (ms) para tumugma sa narinig na tunog (latency ng audio output). */
     fun getLyricsOffsetMs(): Int = prefs.getInt("lyrics_offset_ms", 100)
 
@@ -103,6 +110,12 @@ class SettingsStore(context: Context) : SongPrefsStore {
 
     fun getLyricsCase(): LyricsCase = enumPref("lyrics_case", LyricsCase.ORIGINAL)
     fun setLyricsCase(v: LyricsCase) = putEnum("lyrics_case", v)
+
+    /** Dilim ng takip sa video sa Karaoke Mode (0 hanggang 80). */
+    fun getVideoDimPercent(): Int = prefs.getInt("video_dim_percent", 45)
+    fun setVideoDimPercent(v: Int) {
+        prefs.edit().putInt("video_dim_percent", v).apply()
+    }
 
     fun getPerformanceMode(): PerformanceMode = enumPref("performance_mode", PerformanceMode.HIGH)
     fun setPerformanceMode(v: PerformanceMode) = putEnum("performance_mode", v)

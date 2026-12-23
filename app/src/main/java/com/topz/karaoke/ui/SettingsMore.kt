@@ -26,30 +26,30 @@ import com.topz.karaoke.data.SongSort
 /** Mga dagdag na setting: itsura, tunog, queue, keypad at bubble, library, at backup. */
 @Composable
 fun MoreSettings(vm: KaraokeViewModel) {
-    MoreTitle("Karaoke Mode (more)")
+    MoreTitle("Karaoke Mode (dagdag)")
     ChoiceRow(
-        title = "Text shadow/outline",
+        title = "Anino/outline ng letra",
         options = listOf(
-            LyricsOutline.NONE to "None",
-            LyricsOutline.THIN to "Thin",
+            LyricsOutline.NONE to "Wala",
+            LyricsOutline.THIN to "Manipis",
             LyricsOutline.MEDIUM to "Medium",
-            LyricsOutline.THICK to "Thick"
+            LyricsOutline.THICK to "Makapal"
         ),
         selected = vm.lyricsOutline,
         onSelect = { vm.chooseLyricsOutline(it) }
     )
     Spacer(Modifier.height(8.dp))
-    MoreSwitch("Show QUEUE indicator", null, vm.showQueueIndicator) { vm.toggleShowQueueIndicator() }
-    MoreSwitch("Show small title at the top", null, vm.showTopTitle) { vm.toggleShowTopTitle() }
-    MoreSwitch("Include number in the top title", null, vm.topTitleNumber) { vm.toggleTopTitleNumber() }
+    MoreSwitch("Ipakita ang QUEUE indicator", null, vm.showQueueIndicator) { vm.toggleShowQueueIndicator() }
+    MoreSwitch("Ipakita ang maliit na pamagat sa itaas", null, vm.showTopTitle) { vm.toggleShowTopTitle() }
+    MoreSwitch("Isama ang numero sa pamagat sa itaas", null, vm.topTitleNumber) { vm.toggleTopTitleNumber() }
     MoreSwitch(
-        "Countdown dots",
-        "Shows ● ● ● at the bottom of the screen during the wait before a song starts (the title card stays in place). Requires a delay longer than 0 seconds.",
+        "Countdown na tuldok",
+        "Lalabas ang ● ● ● sa ilalim ng screen habang naghihintay bago magsimula ang kanta (sa ilalim ng pamagat, hindi nito ginagalaw ang title card). Kailangan ng pahinga na higit sa 0 segundo.",
         vm.countdownDots
     ) { vm.toggleCountdownDots() }
     Spacer(Modifier.height(8.dp))
     ChoiceRow(
-        title = "Karaoke Mode orientation",
+        title = "Orientation sa Karaoke Mode",
         options = listOf(
             OrientationLock.AUTO to "Auto",
             OrientationLock.LANDSCAPE to "Landscape",
@@ -60,8 +60,8 @@ fun MoreSettings(vm: KaraokeViewModel) {
     )
     Spacer(Modifier.height(16.dp))
 
-    MoreTitle("Sound")
-    Text("Volume (gain): ${"%.1f".format(vm.masterGainDb)} dB", color = KColors.Cream, fontWeight = FontWeight.Bold)
+    MoreTitle("Tunog")
+    Text("Lakas ng tunog (gain): ${"%.1f".format(vm.masterGainDb)} dB", color = KColors.Cream, fontWeight = FontWeight.Bold)
     Slider(
         value = vm.masterGainDb,
         onValueChange = { vm.changeMasterGain(it) },
@@ -72,16 +72,16 @@ fun MoreSettings(vm: KaraokeViewModel) {
             inactiveTrackColor = KColors.NavyLight
         )
     )
-    MoreHint("Default is -4.0 dB. Raise it if too quiet; lower it if the sound breaks up (clipping).")
+    MoreHint("Ang default ay -4.0 dB. Itaas kung mahina; ibaba kung nagkakaputol-putol ang tunog (clipping).")
     Spacer(Modifier.height(16.dp))
 
-    MoreTitle("Queue and playback")
+    MoreTitle("Queue at pagtugtog")
     ChoiceRow(
         title = "Repeat",
         options = listOf(
-            RepeatMode.OFF to "None",
-            RepeatMode.ONE to "One song",
-            RepeatMode.QUEUE to "Whole queue"
+            RepeatMode.OFF to "Wala",
+            RepeatMode.ONE to "Isang kanta",
+            RepeatMode.QUEUE to "Buong queue"
         ),
         selected = vm.repeatMode,
         onSelect = { vm.chooseRepeatMode(it) }
@@ -89,56 +89,56 @@ fun MoreSettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(8.dp))
     MoreSwitch(
         "Party mode",
-        "When the queue is empty, plays a random favorite (★).",
+        "Kung walang queue, magpapatugtog ng random na paborito (★).",
         vm.autoPlayFavorites
     ) { vm.toggleAutoPlayFavorites() }
     Spacer(Modifier.height(16.dp))
 
     MoreTitle("Keypad at bubble")
     ChoiceRow(
-        title = "Auto-add to queue after",
+        title = "Awtomatikong idagdag sa queue pagkatapos ng",
         options = listOf(0 to "Off", 4 to "4 digit", 5 to "5 digit", 6 to "6 digit"),
         selected = vm.keypadAutoDigits,
         onSelect = { vm.chooseKeypadAutoDigits(it) }
     )
     Spacer(Modifier.height(8.dp))
-    MoreSwitch("Vibrate on keypad press", null, vm.keypadHaptics) { vm.toggleKeypadHaptics() }
+    MoreSwitch("Pag-vibrate sa pindot ng keypad", null, vm.keypadHaptics) { vm.toggleKeypadHaptics() }
     Spacer(Modifier.height(8.dp))
     ChoiceRow(
-        title = "Auto-fade bubble when idle",
+        title = "Kusang pagdilim ng bubble kapag walang gumagalaw",
         options = listOf(0 to "Off", 5 to "5 s", 10 to "10 s", 20 to "20 s"),
         selected = vm.bubbleFadeSeconds,
         onSelect = { vm.chooseBubbleFadeSeconds(it) }
     )
-    MoreHint("The closed bubble fades but can still be tapped.")
+    MoreHint("Magiging malabo ang saradong bubble, pero puwede pa ring pindutin.")
     Spacer(Modifier.height(16.dp))
 
     MoreTitle("Library")
     ChoiceRow(
-        title = "Sort by",
+        title = "Pag-uuri",
         options = listOf(
-            SongSort.NUMBER to "Number",
-            SongSort.TITLE to "Title",
+            SongSort.NUMBER to "Numero",
+            SongSort.TITLE to "Pamagat",
             SongSort.ARTIST to "Artist"
         ),
         selected = vm.songSort,
         onSelect = { vm.chooseSongSort(it) }
     )
     Spacer(Modifier.height(8.dp))
-    MoreSwitch("Number with leading zeros (00006)", "Turn off to show just 6.", vm.padNumbers) {
+    MoreSwitch("Numero na may zero sa unahan (00006)", "Patayin para 6 lang ang ipakita.", vm.padNumbers) {
         vm.togglePadNumbers()
     }
     Spacer(Modifier.height(16.dp))
 
-    MoreTitle("Backup and restore")
+    MoreTitle("Backup at restore")
     MoreHint(
-        "Saves settings, favorites, history and queue to OpenKaraoke/openkaraoke-backup.zip " +
-            "(internal storage). Useful if you reinstall the app."
+        "Sine-save ang mga setting, paborito, history, at queue sa OpenKaraoke/openkaraoke-backup.zip " +
+            "(internal storage). Kapaki-pakinabang kung magre-reinstall ng app."
     )
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { vm.backupNow() }) { Text("Back up now") }
-        OutlinedButton(onClick = { vm.restoreBackup() }) { Text("Restore") }
+        Button(onClick = { vm.backupNow() }) { Text("I-backup ngayon") }
+        OutlinedButton(onClick = { vm.restoreBackup() }) { Text("I-restore") }
     }
     val message = vm.backupMessage
     if (message != null) {

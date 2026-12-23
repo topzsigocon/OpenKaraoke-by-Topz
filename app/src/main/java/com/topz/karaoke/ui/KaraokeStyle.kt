@@ -36,10 +36,10 @@ fun HighlightColor.toColor(): Color = when (this) {
 }
 
 fun HighlightColor.label(): String = when (this) {
-    HighlightColor.GOLD -> "Gold"
+    HighlightColor.GOLD -> "Ginto"
     HighlightColor.CYAN -> "Cyan"
     HighlightColor.PINK -> "Pink"
-    HighlightColor.GREEN -> "Green"
+    HighlightColor.GREEN -> "Berde"
 }
 
 fun BubbleSize.dpSize(): Dp = when (this) {

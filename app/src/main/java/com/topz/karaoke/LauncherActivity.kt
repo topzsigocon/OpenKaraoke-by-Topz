@@ -35,19 +35,19 @@ class LauncherActivity : Activity() {
         val pad = (16 * resources.displayMetrics.density).toInt()
 
         val title = TextView(this).apply {
-            text = "The app crashed last time.\nCopy the error and send it to Claude."
+            text = "Nag-crash ang app sa nakaraang bukas.\nKopyahin ang error at ipadala kay Claude."
             textSize = 16f
         }
         val copy = Button(this).apply {
-            text = "Copy error"
+            text = "Kopyahin ang error"
             setOnClickListener {
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("crash", crash))
-                Toast.makeText(this@LauncherActivity, "Copied", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@LauncherActivity, "Nakopya na", Toast.LENGTH_SHORT).show()
             }
         }
         val retry = Button(this).apply {
-            text = "Try opening again"
+            text = "Subukan ulit buksan"
             setOnClickListener {
                 CrashReporter.clear(this@LauncherActivity)
                 startActivity(Intent(this@LauncherActivity, MainActivity::class.java))

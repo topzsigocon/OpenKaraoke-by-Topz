@@ -199,14 +199,14 @@ class Player(
         val midi = MidiParser.parse(SongReader.read(song), lyricsCharset())
         val lyrics = LyricsExtractor.extract(midi)
         if (!NativeSynth.available) {
-            throw IllegalStateException("Could not load the audio engine (native library).")
+            throw IllegalStateException("Hindi ma-load ang audio engine (native library).")
         }
         val soundFont = soundFontProvider()
             ?: throw IllegalStateException(
-                "No SoundFont. Put a .sf2 in the soundfonts folder and select it in Settings."
+                "Walang SoundFont. Ilagay ang .sf2 sa folder na soundfonts at piliin ito sa Settings."
             )
         if (!engine.loadSoundFont(soundFont)) {
-            throw IllegalStateException("Could not read SoundFont: ${File(soundFont).name}")
+            throw IllegalStateException("Hindi mabasa ang SoundFont: ${File(soundFont).name}")
         }
         return Prepared(MidiSequencer(midi, engine.sampleRate), lyrics)
     }

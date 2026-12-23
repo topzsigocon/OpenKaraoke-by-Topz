@@ -174,10 +174,10 @@ private fun NowPlayingBar(vm: KaraokeViewModel, onOpen: () -> Unit) {
     if (song == null || player.status == PlayerStatus.IDLE) return
 
     val statusText = when (player.status) {
-        PlayerStatus.LOADING -> "Loading..."
-        PlayerStatus.PLAYING -> "Playing • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
-        PlayerStatus.PAUSED -> "Paused • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
-        PlayerStatus.ERROR -> "Error — tap to view"
+        PlayerStatus.LOADING -> "Nilo-load..."
+        PlayerStatus.PLAYING -> "Tumutugtog • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
+        PlayerStatus.PAUSED -> "Naka-pause • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
+        PlayerStatus.ERROR -> "May error — pindutin para makita"
         PlayerStatus.IDLE -> ""
     }
 

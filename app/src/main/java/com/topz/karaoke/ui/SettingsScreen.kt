@@ -52,28 +52,29 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         Text("Storage", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         if (vm.hasAccess) {
-            Text("✅ Storage access granted (including SD card)", color = KColors.Cream)
+            Text("✅ May access sa storage (kasama ang SD card)", color = KColors.Cream)
         } else {
             NoticeCard(
-                message = "Storage access is needed to read the SD card.",
-                buttonText = "Grant access",
+                message = "Kailangan ng access sa storage para mabasa ang SD card.",
+                buttonText = "Bigyan ng access",
                 onClick = onRequestAccess
             )
         }
 
         Spacer(Modifier.height(20.dp))
-        Text("Folders", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text("Mga folder", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
 
         for (kind in FileKind.values()) {
             val (label, count) = when (kind) {
-                FileKind.SONG -> "Songs (.mid / .kar / .zip)" to "${vm.songs.size} found"
-                FileKind.SOUNDFONT -> "SoundFont (.sf2)" to "${vm.soundFontCount} found"
+                FileKind.SONG -> "Mga kanta (.mid / .kar / .zip)" to "${vm.songs.size} nahanap"
+                FileKind.SOUNDFONT -> "SoundFont (.sf2)" to "${vm.soundFontCount} nahanap"
+                FileKind.VIDEO -> "Background video" to "${vm.videoCount} nahanap"
             }
             val custom = vm.folders[kind]
             FolderCard(
                 label = label,
-                path = custom ?: "Default: OpenKaraoke/${kind.folder} on internal storage and SD card",
+                path = custom ?: "Default: OpenKaraoke/${kind.folder} sa internal at SD card",
                 count = count,
                 isCustom = custom != null,
                 onPick = { picking = kind },
@@ -83,9 +84,26 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         }
 
         Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Background video", color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text(
+                    if (vm.videoFiles.isEmpty()) {
+                        "Walang video na nahanap sa folder ng video."
+                    } else {
+                        "Random na video mula sa ${vm.videoFiles.size} nahanap, sa likod ng lyrics. " +
+                            "Kung nauutal ang tunog, patayin ito."
+                    },
+                    color = KColors.CreamDim,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Switch(checked = vm.videoEnabled, onCheckedChange = { vm.toggleVideo() })
+        }
+        Spacer(Modifier.height(16.dp))
         Text("Karaoke Mode", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Text(
-            "Default is the standard layout. These options only change how Karaoke Mode looks.",
+            "Ang Default ang kasalukuyang ayos. Binabago lang ng mga option dito ang itsura ng Karaoke Mode.",
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
@@ -93,14 +111,14 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         KaraokePreview(vm.karaokeLayout, vm.lyricsPosition, vm.lyricsAlignment, vm.karaokeStyle)
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
-            title = "Lyrics layout",
+            title = "Layout ng lyrics",
             options = listOf(KaraokeLayout.DEFAULT to "Default", KaraokeLayout.TWO_LINE to "Two-line"),
             selected = vm.karaokeLayout,
             onSelect = { vm.chooseKaraokeLayout(it) }
         )
         Text(
-            "Default: current line, with the next one smaller below. " +
-                "Two-line: two lines stay visible and alternate.",
+            "Default: kasalukuyang linya, at ang susunod na mas maliit sa ibaba. " +
+                "Two-line: dalawang linya ang nakikita at nagpapalitan.",
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
@@ -119,33 +137,33 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             onSelect = { vm.chooseLyricsAlignment(it) }
         )
         Text(
-            "Opposing: first line on the left, second on the right.",
+            "Opposing: ang unang linya ay sa kaliwa at ang pangalawa ay sa kanan.",
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(12.dp))
-        Text("Delay before song starts", color = KColors.Cream, fontWeight = FontWeight.Bold)
+        Text("Pahinga bago magsimula ang kanta", color = KColors.Cream, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { vm.changeIntroSeconds(-1) }) { Text("−") }
             Text(
-                if (vm.introSeconds == 0) "No delay" else "${vm.introSeconds} seconds",
+                if (vm.introSeconds == 0) "Walang pahinga" else "${vm.introSeconds} segundo",
                 color = KColors.Gold,
                 fontWeight = FontWeight.Bold
             )
             TextButton(onClick = { vm.changeIntroSeconds(1) }) { Text("+") }
         }
         Text(
-            "While waiting, the title, artist and song number show in the center. " +
-                "Karaoke Mode only; 0 means no delay.",
+            "Habang naghihintay, ipinapakita sa gitna ang pamagat, artist at numero ng kanta. " +
+                "Sa Karaoke Mode lang ito; 0 ang walang pahinga.",
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Auto Karaoke Mode", color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text("Awtomatikong Karaoke Mode", color = KColors.Cream, fontWeight = FontWeight.Bold)
                 Text(
-                    "Enters Karaoke Mode automatically when a song starts, including the delay and title.",
+                    "Kusang papasok sa Karaoke Mode kapag nagsimula ang kanta, kasama ang pahinga at pamagat.",
                     color = KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -160,10 +178,10 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         MicPanel(vm)
         Spacer(Modifier.height(16.dp))
         Spacer(Modifier.height(8.dp))
-        Text("Active SoundFont", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text("SoundFont na gagamitin", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         SoundFontRow(
-            name = "Default (GeneralUser GS, included)",
+            name = "Default (GeneralUser GS, kasama sa app)",
             selected = vm.activeSoundFont == null,
             onClick = { vm.selectSoundFont(null) }
         )
@@ -175,15 +193,15 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             )
         }
         Text(
-            "Put your .sf2 in the SoundFont folder and rescan. Very large SF2 files " +
-                "(100 MB and up) may run the phone out of memory. Applies to the next song played.",
+            "Ilagay ang iyong .sf2 sa folder ng SoundFont at i-scan ulit. Ang napakalalaking SF2 " +
+                "(100 MB pataas) ay maaaring maubusan ng memorya sa phone. Magagamit ang bago sa susunod na kantang i-play.",
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(16.dp))
 
         Button(onClick = { vm.rescan() }, enabled = vm.hasAccess && !vm.scanning) {
-            Text(if (vm.scanning) "Scanning..." else "Rescan")
+            Text(if (vm.scanning) "Nag-i-scan..." else "I-scan ulit")
         }
         Spacer(Modifier.height(96.dp))
     }
@@ -223,9 +241,9 @@ private fun FolderCard(
         Text(count, color = KColors.Gold, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
         Row {
-            OutlinedButton(onClick = onPick) { Text("Choose folder") }
+            OutlinedButton(onClick = onPick) { Text("Pumili ng folder") }
             if (isCustom) {
-                TextButton(onClick = onReset) { Text("Reset") }
+                TextButton(onClick = onReset) { Text("I-reset") }
             }
         }
     }

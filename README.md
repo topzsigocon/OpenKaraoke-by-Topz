@@ -16,7 +16,7 @@ Offline MIDI/KAR karaoke player para sa Android. Walang internet na kailangan, a
   - Naaalala ang key, tempo, at mute **kada kanta**
 - **Lyrics** na sumasabay sa tugtog, may sync offset
 - **Karaoke Mode**: full-screen na parang tunay na karaoke machine
-  - Buong linya ng lyrics na may highlight sa kasalukuyang salita
+  - Background video, buong linya ng lyrics na may highlight sa kasalukuyang salita
   - Mga option: Default o Two-line, Center o Bottom, Centered o Opposing
   - Saglit na pahinga sa simula na may pamagat, artist, at numero ng kanta
   - Puwedeng kusang pumasok sa Karaoke Mode sa bawat kanta
@@ -25,7 +25,7 @@ Offline MIDI/KAR karaoke player para sa Android. Walang internet na kailangan, a
 - **Mic echo/reverb** (Oboe, low latency): gumamit ng headphones
 - Audio focus (titigil ang kanta kapag may tumawag)
 - **Maraming customization** sa Settings:
-  - Lyrics: laki, kulay ng highlight, uri ng titik (ABC / Abc), anino, countdown na tuldok, orientation
+  - Lyrics: laki, kulay ng highlight, uri ng titik (ABC / Abc), anino, dilim ng video, countdown na tuldok, orientation
   - Tunog: gain, performance mode (para sa mahihinang phone), i-mute ang melody bilang default
   - Queue: repeat, party mode (random na paborito), shuffle
   - Bubble: laki, opacity, puwesto, kusang pagdilim; keypad na may awtomatikong pagdagdag at vibrate
@@ -42,6 +42,7 @@ Offline MIDI/KAR karaoke player para sa Android. Walang internet na kailangan, a
    OpenKaraoke/
    ├── songs/        # .mid / .kar / .zip na may MIDI
    ├── soundfonts/   # sarili mong .sf2 (opsyonal)
+   └── videos/       # background video (.mp4, .mkv, .webm, .3gp)
    ```
 
    O pumili ng sarili mong folder sa **Settings → Mga folder**.

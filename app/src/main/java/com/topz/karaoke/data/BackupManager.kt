@@ -124,7 +124,7 @@ object BackupManager {
                     }
                 }
             }
-            val text = prefsText ?: throw IllegalStateException("Invalid backup (no prefs).")
+            val text = prefsText ?: throw IllegalStateException("Hindi valid na backup (walang prefs).")
             applyPrefs(context.getSharedPreferences("openkaraoke", Context.MODE_PRIVATE), PrefsCodec.decode(text))
             for ((name, bytes) in contents) File(context.filesDir, name).writeBytes(bytes)
             null

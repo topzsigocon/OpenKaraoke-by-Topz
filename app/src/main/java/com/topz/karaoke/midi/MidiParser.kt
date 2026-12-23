@@ -76,9 +76,9 @@ object MidiParser {
     /** [textCharset]: pilitin ang encoding ng mga text/lyrics; null = awtomatiko (UTF-8, kung hindi ay Windows-1252). */
     fun parse(data: ByteArray, textCharset: Charset? = null): MidiFile {
         val start = indexOfHeader(data)
-        if (start < 0) throw MidiParseException("No MThd header; not a MIDI file")
+        if (start < 0) throw MidiParseException("Walang MThd header; hindi ito MIDI file")
         var pos = start + 4
-        if (pos + 10 > data.size) throw MidiParseException("Truncated MIDI header")
+        if (pos + 10 > data.size) throw MidiParseException("Putol ang header ng MIDI")
 
         val headerLength = readU32(data, pos)
         val format = readU16(data, pos + 4)
@@ -163,7 +163,7 @@ object MidiParser {
             tracks.add(MidiTrack(trackIndex, name, events))
         }
 
-        if (tracks.isEmpty()) throw MidiParseException("No readable track in MIDI")
+        if (tracks.isEmpty()) throw MidiParseException("Walang nabasang track sa MIDI")
         return MidiFile(format, division, tracks, tempos, texts, maxTick)
     }
 

@@ -74,6 +74,12 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var activeSoundFont by mutableStateOf(settings.getActiveSoundFont())
         private set
+    var videoCount by mutableStateOf(0)
+        private set
+    var videoFiles by mutableStateOf<List<StoredFile>>(emptyList())
+        private set
+    var videoEnabled by mutableStateOf(settings.getVideoEnabled())
+        private set
     var lyricsOffsetMs by mutableStateOf(settings.getLyricsOffsetMs())
         private set
     var introSeconds by mutableStateOf(settings.getIntroSeconds())
@@ -87,6 +93,8 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     var highlightColor by mutableStateOf(settings.getHighlightColor())
         private set
     var lyricsCase by mutableStateOf(settings.getLyricsCase())
+        private set
+    var videoDimPercent by mutableStateOf(settings.getVideoDimPercent())
         private set
     var performanceMode by mutableStateOf(settings.getPerformanceMode())
         private set
@@ -130,6 +138,10 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var backupMessage by mutableStateOf<String?>(null)
         private set
+
+    /** Sa Economy mode, hindi ginagamit ang background video. */
+    val videoActive: Boolean
+        get() = videoEnabled && performanceMode != PerformanceMode.ECONOMY
 
     val karaokeStyle: KaraokeStyle
         get() = KaraokeStyle(lyricsSize.scale(), highlightColor.toColor(), lyricsCase, lyricsOutline)
@@ -216,8 +228,8 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
             micEnabled = ok
             micError = when {
                 ok -> null
-                !MicEngine.available -> "Could not load the mic engine."
-                else -> "Could not open the mic. Check the permission and that no other app is using it."
+                !MicEngine.available -> "Hindi ma-load ang mic engine."
+                else -> "Hindi mabuksan ang mic. Tiyaking may permission at walang ibang app na gumagamit nito."
             }
         }
     }
@@ -282,6 +294,11 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     fun chooseLyricsCase(value: LyricsCase) {
         lyricsCase = value
         settings.setLyricsCase(value)
+    }
+
+    fun changeVideoDim(percent: Int) {
+        videoDimPercent = percent.coerceIn(0, 80)
+        settings.setVideoDimPercent(videoDimPercent)
     }
 
     fun choosePerformanceMode(value: PerformanceMode) {
@@ -435,12 +452,12 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val roots = storage.volumeRoots()
             if (roots.isEmpty() || !storage.hasAccess()) {
-                backupMessage = "Storage access is needed to back up."
+                backupMessage = "Kailangan ng access sa storage para mag-backup."
                 return@launch
             }
             val target = backupFileIn(roots.first())
             val error = withContext(Dispatchers.IO) { BackupManager.export(getApplication(), target) }
-            backupMessage = if (error == null) "Backed up: ${target.absolutePath}" else "Backup failed: $error"
+            backupMessage = if (error == null) "Na-backup: ${target.absolutePath}" else "Hindi nabackup: $error"
         }
     }
 
@@ -448,14 +465,14 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val source = storage.volumeRoots().map { backupFileIn(it) }.filter { it.isFile }.maxByOrNull { it.lastModified() }
             if (source == null) {
-                backupMessage = "No backup found (OpenKaraoke/openkaraoke-backup.zip)."
+                backupMessage = "Walang nahanap na backup (OpenKaraoke/openkaraoke-backup.zip)."
                 return@launch
             }
             val error = withContext(Dispatchers.IO) { BackupManager.import(getApplication(), source) }
             backupMessage = if (error == null) {
-                "Restored from ${source.absolutePath}. Close and reopen the app to apply."
+                "Na-restore mula sa ${source.absolutePath}. Isara at buksan ulit ang app para magamit ang mga ito."
             } else {
-                "Restore failed: $error"
+                "Hindi na-restore: $error"
             }
         }
     }
@@ -516,6 +533,11 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun toggleKaraokeMode() {
         karaokeMode = !karaokeMode
+    }
+
+    fun toggleVideo() {
+        videoEnabled = !videoEnabled
+        settings.setVideoEnabled(videoEnabled)
     }
 
     fun changeLyricsOffset(deltaMs: Int) {
@@ -634,6 +656,9 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         val fonts = listFor(FileKind.SOUNDFONT)
         soundFontFiles = fonts
         soundFontCount = fonts.size
+        val videos = listFor(FileKind.VIDEO)
+        videoFiles = videos
+        videoCount = videos.size
     }
 
     private suspend fun listFor(kind: FileKind, onProgress: (Int) -> Unit = {}): List<StoredFile> {
