@@ -469,6 +469,44 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun textBackupFileIn(root: File) = File(root, "OpenKaraoke/openkaraoke-entries-backup.txt")
+
+    /** TXT backup ng settings, favorites, history, at queue. */
+    fun backupNowTxt() {
+        viewModelScope.launch {
+            val roots = storage.volumeRoots()
+            if (roots.isEmpty() || !storage.hasAccess()) {
+                backupMessage = uiText(appLanguage, "Storage access is required to create a TXT backup.", "Kailangan ng storage access para gumawa ng TXT backup.")
+                return@launch
+            }
+            val target = textBackupFileIn(roots.first())
+            val error = withContext(Dispatchers.IO) { BackupManager.exportText(getApplication(), target) }
+            backupMessage = if (error == null) {
+                uiText(appLanguage, "TXT backup saved: ${target.absolutePath}", "Nai-save ang TXT backup: ${target.absolutePath}")
+            } else {
+                uiText(appLanguage, "TXT backup failed: $error", "Hindi nagawa ang TXT backup: $error")
+            }
+        }
+    }
+
+    /** I-restore ang pinakabagong TXT backup na nasa OpenKaraoke folder. */
+    fun restoreBackupTxt() {
+        viewModelScope.launch {
+            val source = storage.volumeRoots().map { textBackupFileIn(it) }
+                .filter { it.isFile }.maxByOrNull { it.lastModified() }
+            if (source == null) {
+                backupMessage = uiText(appLanguage, "No TXT backup found in OpenKaraoke folder.", "Walang TXT backup na nakita sa OpenKaraoke folder.")
+                return@launch
+            }
+            val error = withContext(Dispatchers.IO) { BackupManager.importText(getApplication(), source) }
+            backupMessage = if (error == null) {
+                uiText(appLanguage, "Restored from TXT backup. Close and reopen the app to reload saved entries.", "Na-restore mula sa TXT backup. Isara at buksan ulit ang app para ma-load ang entries.")
+            } else {
+                uiText(appLanguage, "TXT restore failed: $error", "Hindi na-restore ang TXT backup: $error")
+            }
+        }
+    }
+
     fun restoreBackup() {
         viewModelScope.launch {
             val source = storage.volumeRoots().map { backupFileIn(it) }.filter { it.isFile }.maxByOrNull { it.lastModified() }

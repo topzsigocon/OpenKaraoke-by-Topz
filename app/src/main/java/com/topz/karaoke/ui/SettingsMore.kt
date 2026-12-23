@@ -132,13 +132,21 @@ fun MoreSettings(vm: KaraokeViewModel) {
 
     MoreTitle(uiText(vm.appLanguage, "Backup and restore", "Backup at restore"))
     MoreHint(
-        uiText(vm.appLanguage, "Saves settings, favorites, history, and queue to OpenKaraoke/openkaraoke-backup.zip (internal storage). Useful when reinstalling the app.", "Sine-save ang settings, favorites, history, at queue sa OpenKaraoke/openkaraoke-backup.zip (internal storage). Useful kapag magre-reinstall.")
+        uiText(vm.appLanguage, "Back up settings, favorites, history, and queue. ZIP is the existing full backup; TXT is a portable text backup of the same saved entries and settings.", "I-backup ang settings, favorites, history, at queue. Ang ZIP ang dating full backup; ang TXT ay portable text backup ng parehong entries at settings.")
     )
     Spacer(Modifier.height(8.dp))
+    Text(uiText(vm.appLanguage, "ZIP backup", "ZIP backup"), color = KColors.Cream, fontWeight = FontWeight.Bold)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { vm.backupNow() }) { Text(uiText(vm.appLanguage, "Back up now", "I-backup ngayon")) }
-        OutlinedButton(onClick = { vm.restoreBackup() }) { Text(uiText(vm.appLanguage, "Restore", "I-restore")) }
+        Button(onClick = { vm.backupNow() }) { Text(uiText(vm.appLanguage, "Back up ZIP", "I-backup bilang ZIP")) }
+        OutlinedButton(onClick = { vm.restoreBackup() }) { Text(uiText(vm.appLanguage, "Restore ZIP", "I-restore ang ZIP")) }
     }
+    Spacer(Modifier.height(8.dp))
+    Text(uiText(vm.appLanguage, "TXT entries backup", "TXT backup ng entries"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { vm.backupNowTxt() }) { Text(uiText(vm.appLanguage, "Export TXT", "I-export ang TXT")) }
+        OutlinedButton(onClick = { vm.restoreBackupTxt() }) { Text(uiText(vm.appLanguage, "Import TXT", "I-import ang TXT")) }
+    }
+    MoreHint(uiText(vm.appLanguage, "TXT file location: OpenKaraoke/openkaraoke-entries-backup.txt", "Lokasyon ng TXT file: OpenKaraoke/openkaraoke-entries-backup.txt"))
     val message = vm.backupMessage
     if (message != null) {
         Spacer(Modifier.height(6.dp))

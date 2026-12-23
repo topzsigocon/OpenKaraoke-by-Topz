@@ -104,6 +104,72 @@ object BackupManager {
             e.message ?: e.javaClass.simpleName
         }
 
+    /**
+     * Readable TXT backup para sa settings at saved song entries (queue, history, favorites).
+     * Ang listahan ng kanta ay nananatiling TSV sa ilalim ng malinaw na section headings.
+     */
+    fun exportText(context: Context, target: File): String? =
+        try {
+            target.parentFile?.mkdirs()
+            val prefs = context.getSharedPreferences("openkaraoke", Context.MODE_PRIVATE)
+            target.bufferedWriter(Charsets.UTF_8).use { writer ->
+                writer.appendLine("OPENKARAOKE-TEXT-BACKUP\t1")
+                writer.appendLine("[PREFERENCES]")
+                writer.append(PrefsCodec.encode(prefs.all))
+                for ((name, heading) in listOf(
+                    "queue.tsv" to "[QUEUE]",
+                    "history.tsv" to "[HISTORY]",
+                    "favorites.tsv" to "[FAVORITES]"
+                )) {
+                    writer.appendLine(heading)
+                    val file = File(context.filesDir, name)
+                    if (file.isFile) writer.append(file.readText(Charsets.UTF_8))
+                }
+            }
+            null
+        } catch (e: Exception) {
+            e.message ?: e.javaClass.simpleName
+        }
+
+    /** Ibinabalik ang null kung tagumpay. Kailangang buksan ulit ang app pagkatapos. */
+    fun importText(context: Context, source: File): String? =
+        try {
+            val lines = source.readLines(Charsets.UTF_8)
+            if (lines.firstOrNull() != "OPENKARAOKE-TEXT-BACKUP\t1") {
+                throw IllegalStateException("Hindi valid na OpenKaraoke TXT backup.")
+            }
+            val headings = mapOf(
+                "[PREFERENCES]" to "PREFS",
+                "[QUEUE]" to "queue.tsv",
+                "[HISTORY]" to "history.tsv",
+                "[FAVORITES]" to "favorites.tsv"
+            )
+            val sections = HashMap<String, StringBuilder>()
+            var current: String? = null
+            for (line in lines.drop(1)) {
+                val heading = headings[line]
+                if (heading != null) {
+                    current = heading
+                    sections.getOrPut(heading) { StringBuilder() }
+                } else if (current != null) {
+                    sections.getValue(current).append(line).append('\n')
+                }
+            }
+            val prefsText = sections["PREFS"]?.toString()
+                ?: throw IllegalStateException("Walang settings section sa TXT backup.")
+            val missingLists = FILE_ENTRIES.filter { it !in sections }
+            if (missingLists.isNotEmpty()) {
+                throw IllegalStateException("Kulang ang TXT backup: ${missingLists.joinToString()}")
+            }
+            applyPrefs(context.getSharedPreferences("openkaraoke", Context.MODE_PRIVATE), PrefsCodec.decode(prefsText))
+            for (name in FILE_ENTRIES) {
+                File(context.filesDir, name).writeText(sections.getValue(name).toString(), Charsets.UTF_8)
+            }
+            null
+        } catch (e: Exception) {
+            e.message ?: e.javaClass.simpleName
+        }
+
     /** Ibinabalik ang null kung tagumpay. Kailangang buksan ulit ang app pagkatapos. */
     fun import(context: Context, source: File): String? =
         try {
