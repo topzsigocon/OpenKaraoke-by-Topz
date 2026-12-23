@@ -7,6 +7,13 @@ import com.topz.karaoke.storage.FileKind
 class SettingsStore(context: Context) : SongPrefsStore {
     private val prefs = context.getSharedPreferences("openkaraoke", Context.MODE_PRIVATE)
 
+    /** App language. English is the default for new installs. */
+    fun getAppLanguage(): String = prefs.getString("app_language", "ENGLISH") ?: "ENGLISH"
+
+    fun setAppLanguage(value: String) {
+        prefs.edit().putString("app_language", value).apply()
+    }
+
     fun getFolder(kind: FileKind): String? = prefs.getString("folder_" + kind.name, null)
 
     fun setFolder(kind: FileKind, path: String?) {

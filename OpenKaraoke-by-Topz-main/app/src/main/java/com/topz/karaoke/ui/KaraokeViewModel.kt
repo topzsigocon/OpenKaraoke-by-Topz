@@ -136,6 +136,14 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var masterGainDb by mutableStateOf(settings.getMasterGainDb())
         private set
+    var appLanguage by mutableStateOf(settings.getAppLanguage())
+        private set
+
+    fun chooseAppLanguage(value: String) {
+        appLanguage = if (value == "TAGLISH") "TAGLISH" else "ENGLISH"
+        settings.setAppLanguage(appLanguage)
+    }
+
     var backupMessage by mutableStateOf<String?>(null)
         private set
 

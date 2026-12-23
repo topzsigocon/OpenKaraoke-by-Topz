@@ -49,6 +49,27 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
+        Text("Language", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Choose the app language. English is the default; Taglish is optional.",
+            color = KColors.CreamDim,
+            style = MaterialTheme.typography.bodySmall
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val englishSelected = vm.appLanguage == "ENGLISH"
+            if (englishSelected) {
+                Button(onClick = { vm.chooseAppLanguage("ENGLISH") }, modifier = Modifier.weight(1f)) { Text("English") }
+            } else {
+                OutlinedButton(onClick = { vm.chooseAppLanguage("ENGLISH") }, modifier = Modifier.weight(1f)) { Text("English") }
+            }
+            if (!englishSelected) {
+                Button(onClick = { vm.chooseAppLanguage("TAGLISH") }, modifier = Modifier.weight(1f)) { Text("Taglish") }
+            } else {
+                OutlinedButton(onClick = { vm.chooseAppLanguage("TAGLISH") }, modifier = Modifier.weight(1f)) { Text("Taglish") }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
         Text("Storage", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         if (vm.hasAccess) {
