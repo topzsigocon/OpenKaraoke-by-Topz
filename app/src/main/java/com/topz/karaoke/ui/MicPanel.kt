@@ -45,9 +45,9 @@ fun MicPanel(vm: KaraokeViewModel) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("🎙 Mic echo / reverb", color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text(uiText(vm.appLanguage, "🎙 Microphone echo / reverb", "🎙 Mic echo / reverb"), color = KColors.Cream, fontWeight = FontWeight.Bold)
                 Text(
-                    "Gumamit ng headphones o wired na mic para hindi humiyaw (feedback) ang speaker.",
+                    uiText(vm.appLanguage, "Use headphones or a wired microphone to prevent speaker feedback.", "Gumamit ng headphones o wired mic para maiwasan ang feedback sa speaker."),
                     color = KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -88,7 +88,7 @@ fun MicPanel(vm: KaraokeViewModel) {
                 }
             }
         }
-        MicSlider("Volume", vm.micVolume) { vm.changeMicVolume(it) }
+        MicSlider(uiText(vm.appLanguage, "Volume", "Volume"), vm.micVolume) { vm.changeMicVolume(it) }
         MicSlider("Reverb", vm.micReverb) { vm.changeMicReverb(it) }
         MicSlider("Echo", vm.micEcho) { vm.changeMicEcho(it) }
     }

@@ -135,7 +135,7 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "☰  Controller (hilahin)",
+                    "☰  ${uiText(vm.appLanguage, "Controller (drag)", "Controller (hilahin)")}",
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).padding(vertical = 6.dp)
@@ -144,9 +144,9 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeChip("Numero", mode == 0, Modifier.weight(1f)) { mode = 0 }
-                ModeChip("Hanapin", mode == 1, Modifier.weight(1f)) { mode = 1 }
-                ModeChip("Kontrol", mode == 2, Modifier.weight(1f)) { mode = 2 }
+                ModeChip(uiText(vm.appLanguage, "Number", "Numero"), mode == 0, Modifier.weight(1f)) { mode = 0 }
+                ModeChip(uiText(vm.appLanguage, "Search", "Hanapin"), mode == 1, Modifier.weight(1f)) { mode = 1 }
+                ModeChip(uiText(vm.appLanguage, "Controls", "Kontrol"), mode == 2, Modifier.weight(1f)) { mode = 2 }
             }
             Spacer(Modifier.height(10.dp))
 
@@ -164,9 +164,9 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                 )
                 Text(
                     text = when {
-                        digits.isEmpty() -> "I-type ang numero ng kanta"
+                        digits.isEmpty() -> uiText(vm.appLanguage, "Enter a song number", "I-type ang numero ng kanta")
                         match != null -> match.title + (match.artist?.let { " — $it" } ?: "")
-                        else -> "Walang kantang may numerong $digits"
+                        else -> uiText(vm.appLanguage, "No song found with number $digits", "Walang kantang may numerong $digits")
                     },
                     color = if (match != null) KColors.Cream else KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall,
@@ -195,10 +195,10 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                                     "OK" -> {
                                         if (match != null) {
                                             vm.enqueue(match)
-                                            message = "Naidagdag: ${match.title}"
+                                            message = uiText(vm.appLanguage, "Added: ${match.title}", "Naidagdag: ${match.title}")
                                             digits = ""
                                         } else {
-                                            message = "Walang kantang may ganyang numero"
+                                            message = uiText(vm.appLanguage, "No song found with that number", "Walang kantang may ganyang numero")
                                         }
                                     }
                                     else -> {
@@ -209,7 +209,7 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                                             val found = digits.toIntOrNull()?.let { vm.findByNumber(it) }
                                             if (found != null) {
                                                 vm.enqueue(found)
-                                                message = "Naidagdag: ${found.title}"
+                                                message = uiText(vm.appLanguage, "Added: ${found.title}", "Naidagdag: ${found.title}")
                                                 digits = ""
                                             }
                                         }
@@ -225,7 +225,7 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("Pamagat, artist, numero") },
+                    placeholder = { Text(uiText(vm.appLanguage, "Title, artist, or number", "Pamagat, artist, o numero")) },
                     colors = fieldColors()
                 )
                 Spacer(Modifier.height(6.dp))
@@ -248,7 +248,7 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                             Button(
                                 onClick = {
                                     vm.enqueue(song)
-                                    message = "Naidagdag: ${song.title}"
+                                    message = uiText(vm.appLanguage, "Added: ${song.title}", "Naidagdag: ${song.title}")
                                 },
                                 contentPadding = PaddingValues(horizontal = 10.dp)
                             ) { Text("+") }
@@ -324,7 +324,7 @@ private fun ControlTab(vm: KaraokeViewModel) {
     val song = player.song
 
     Text(
-        song?.title ?: "Walang tumutugtog",
+        song?.title ?: uiText(vm.appLanguage, "Nothing playing", "Walang tumutugtog"),
         color = KColors.Cream,
         fontWeight = FontWeight.Bold,
         maxLines = 2,
@@ -333,10 +333,10 @@ private fun ControlTab(vm: KaraokeViewModel) {
     )
     Text(
         when (player.status) {
-            PlayerStatus.LOADING -> "Nilo-load..."
-            PlayerStatus.PLAYING -> "Tumutugtog • ${formatMs(player.positionMs)}"
-            PlayerStatus.PAUSED -> "Naka-pause • ${formatMs(player.positionMs)}"
-            PlayerStatus.ERROR -> "May error"
+            PlayerStatus.LOADING -> uiText(vm.appLanguage, "Loading...", "Nilo-load...")
+            PlayerStatus.PLAYING -> uiText(vm.appLanguage, "Playing • ${formatMs(player.positionMs)}", "Tumutugtog • ${formatMs(player.positionMs)}")
+            PlayerStatus.PAUSED -> uiText(vm.appLanguage, "Paused • ${formatMs(player.positionMs)}", "Naka-pause • ${formatMs(player.positionMs)}")
+            PlayerStatus.ERROR -> uiText(vm.appLanguage, "Playback error", "May error")
             PlayerStatus.IDLE -> ""
         },
         color = KColors.CreamDim,
@@ -352,7 +352,7 @@ private fun ControlTab(vm: KaraokeViewModel) {
     }
     Spacer(Modifier.height(8.dp))
     ModeChip(
-        if (vm.karaokeMode) "Ipakita ang UI" else "Itago ang UI (Karaoke Mode)",
+        if (vm.karaokeMode) uiText(vm.appLanguage, "Show UI", "Ipakita ang UI") else uiText(vm.appLanguage, "Hide UI (Karaoke Mode)", "Itago ang UI (Karaoke Mode)"),
         false,
         Modifier.fillMaxWidth()
     ) { vm.toggleKaraokeMode() }

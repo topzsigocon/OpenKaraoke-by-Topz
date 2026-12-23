@@ -37,7 +37,8 @@ fun FolderPickerDialog(
     roots: List<File>,
     startPath: String?,
     onPick: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    language: String = "ENGLISH"
 ) {
     var current by remember {
         mutableStateOf<File?>(startPath?.let { File(it) }?.takeIf { it.isDirectory })
@@ -67,9 +68,9 @@ fun FolderPickerDialog(
             border = BorderStroke(1.dp, KColors.GoldDim)
         ) {
             Column(Modifier.padding(16.dp)) {
-                Text("Pumili ng folder", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text(uiText(language, "Choose a folder", "Pumili ng folder"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    current?.absolutePath ?: "Mga storage",
+                    current?.absolutePath ?: uiText(language, "Storage locations", "Mga storage" ),
                     color = KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
@@ -81,7 +82,7 @@ fun FolderPickerDialog(
                     if (c != null) {
                         item {
                             Text(
-                                "⬆ Pataas",
+                                "⬆ ${uiText(language, "Up", "Pataas")}",
                                 color = KColors.Gold,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -105,17 +106,17 @@ fun FolderPickerDialog(
                         )
                     }
                     if (folders.isEmpty() && c != null) {
-                        item { Text("(Walang subfolder)", color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp)) }
+                        item { Text(uiText(language, "(No subfolders)", "(Walang subfolder)"), color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp)) }
                     }
                 }
 
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onDismiss) { Text("Kanselahin") }
+                    TextButton(onClick = onDismiss) { Text(uiText(language, "Cancel", "Kanselahin")) }
                     Row(Modifier.weight(1f)) {}
                     Button(
                         enabled = current != null,
                         onClick = { current?.let { onPick(it.absolutePath) } }
-                    ) { Text("Piliin ito") }
+                    ) { Text(uiText(language, "Select this folder", "Piliin ito")) }
                 }
             }
         }

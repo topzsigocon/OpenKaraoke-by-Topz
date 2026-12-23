@@ -232,7 +232,8 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                 vm.setFolder(kind, path)
                 picking = null
             },
-            onDismiss = { picking = null }
+            onDismiss = { picking = null },
+            language = vm.appLanguage
         )
     }
 }

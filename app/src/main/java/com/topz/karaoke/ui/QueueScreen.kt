@@ -42,22 +42,22 @@ fun QueueScreen(vm: KaraokeViewModel) {
                 .background(KColors.NavyLight)
                 .padding(16.dp)
         ) {
-            Text("Ngayong tumutugtog", color = KColors.Gold, fontWeight = FontWeight.Bold)
+            Text(uiText(vm.appLanguage, "Now playing", "Kasalukuyang tumutugtog"), color = KColors.Gold, fontWeight = FontWeight.Bold)
             val now = player.song
             Text(
-                text = now?.title ?: "Wala pa",
+                text = now?.title ?: uiText(vm.appLanguage, "Nothing playing", "Wala pang tumutugtog"),
                 color = KColors.Cream,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             if (player.status == PlayerStatus.ERROR) {
-                Text(player.errorMessage ?: "May error", color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
+                Text(player.errorMessage ?: uiText(vm.appLanguage, "Playback error", "May playback error"), color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (now == null) {
                     Button(onClick = { vm.playNextFromQueue() }, enabled = vm.queue.isNotEmpty()) {
-                        Text("▶ Simulan ang queue")
+                        Text(uiText(vm.appLanguage, "▶ Start queue", "▶ Simulan ang queue"))
                     }
                 } else {
                     Button(
@@ -65,7 +65,7 @@ fun QueueScreen(vm: KaraokeViewModel) {
                         enabled = player.status == PlayerStatus.PLAYING || player.status == PlayerStatus.PAUSED
                     ) { Text(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶") }
                     Spacer(Modifier.width(8.dp))
-                    OutlinedButton(onClick = { vm.skip() }) { Text("⏭ Susunod") }
+                    OutlinedButton(onClick = { vm.skip() }) { Text(uiText(vm.appLanguage, "⏭ Next", "⏭ Susunod")) }
                     Spacer(Modifier.width(8.dp))
                     OutlinedButton(onClick = { player.stop() }) { Text("⏹") }
                 }
@@ -75,22 +75,22 @@ fun QueueScreen(vm: KaraokeViewModel) {
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Susunod (${vm.queue.size})",
+                uiText(vm.appLanguage, "Up next (${vm.queue.size})", "Next na kanta (${vm.queue.size})"),
                 color = KColors.Gold,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
             if (vm.queue.size > 1) {
-                TextButton(onClick = { vm.shuffleQueue() }) { Text("🔀 Kalituhin") }
+                TextButton(onClick = { vm.shuffleQueue() }) { Text(uiText(vm.appLanguage, "🔀 Shuffle", "🔀 I-shuffle")) }
             }
             if (vm.queue.isNotEmpty()) {
-                TextButton(onClick = { vm.clearQueue() }) { Text("Burahin lahat") }
+                TextButton(onClick = { vm.clearQueue() }) { Text(uiText(vm.appLanguage, "Clear all", "Burahin lahat")) }
             }
         }
 
         if (vm.queue.isEmpty()) {
             Text(
-                "Walang kanta sa queue. Pumili sa Library o gamitin ang floating controller.",
+                uiText(vm.appLanguage, "No songs in the queue. Choose one from the Library or use the floating controller.", "Walang kanta sa queue. Pumili sa Library o gamitin ang floating controller."),
                 color = KColors.CreamDim,
                 style = MaterialTheme.typography.bodyMedium
             )

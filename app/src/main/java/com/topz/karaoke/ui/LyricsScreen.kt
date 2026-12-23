@@ -90,7 +90,7 @@ fun LyricsScreen(song: Song, vm: KaraokeViewModel, onBack: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("← Bumalik") }
+            TextButton(onClick = onBack) { Text("← ${uiText(vm.appLanguage, "Back", "Bumalik")}") }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { vm.toggleFavorite(song) }) {
                 Text(if (vm.isFavorite(song)) "★" else "☆", fontSize = 22.sp)
@@ -117,10 +117,10 @@ fun LyricsScreen(song: Song, vm: KaraokeViewModel, onBack: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         when (val s = state) {
-            is LoadState.Loading -> Text("Binabasa ang kanta...", color = KColors.CreamDim)
+            is LoadState.Loading -> Text(uiText(vm.appLanguage, "Reading song...", "Binabasa ang kanta..."), color = KColors.CreamDim)
             is LoadState.Failed -> NoticeCard(
-                message = "Hindi mabasa ang kanta: ${s.message}",
-                buttonText = "Bumalik",
+                message = uiText(vm.appLanguage, "Unable to read song: ${s.message}", "Hindi mabasa ang kanta: ${s.message}"),
+                buttonText = uiText(vm.appLanguage, "Back", "Bumalik"),
                 onClick = onBack
             )
             is LoadState.Ready -> LyricsView(s, song, vm, isCurrent)
@@ -146,10 +146,10 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
     val sourceLabel = when (lyrics.source) {
         Lyrics.Source.LYRIC_EVENTS -> "lyric events"
         Lyrics.Source.TEXT_EVENTS -> "text events (KAR)"
-        Lyrics.Source.NONE -> "walang lyrics"
+        Lyrics.Source.NONE -> uiText(vm.appLanguage, "no lyrics", "walang lyrics")
     }
     Text(
-        "Haba ${formatMs(lyrics.durationMs)} • ${lyrics.lines.size} linya • $sourceLabel • " +
+        "${uiText(vm.appLanguage, "Duration", "Haba")} ${formatMs(lyrics.durationMs)} • ${lyrics.lines.size} ${uiText(vm.appLanguage, "lines", "linya")} • $sourceLabel • " +
             "${ready.trackCount} track (format ${ready.format})",
         color = KColors.CreamDim,
         style = MaterialTheme.typography.bodySmall
@@ -160,15 +160,15 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
     Spacer(Modifier.height(8.dp))
 
     if (isCurrent) {
-        PlayerControls(player, vm.lyricsOffsetMs) { vm.changeLyricsOffset(it) }
+        PlayerControls(player, vm.lyricsOffsetMs, vm.appLanguage) { vm.changeLyricsOffset(it) }
     } else {
-        Button(onClick = { vm.playNow(song) }) { Text("▶ I-play ngayon") }
+        Button(onClick = { vm.playNow(song) }) { Text(uiText(vm.appLanguage, "▶ Play now", "▶ I-play ngayon")) }
     }
     if (isCurrent) {
         TextButton(onClick = { micOpen = !micOpen }) {
             Text(
-                (if (micOpen) "🎙 Itago ang mic" else "🎙 Mic echo/reverb") +
-                    (if (vm.micEnabled) " (naka-on)" else "")
+                (if (micOpen) uiText(vm.appLanguage, "🎙 Hide mic", "🎙 Itago ang mic") else "🎙 Mic echo/reverb") +
+                    (if (vm.micEnabled) uiText(vm.appLanguage, " (on)", " (naka-on)") else "")
             )
         }
         if (micOpen) MicPanel(vm)
@@ -177,7 +177,7 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
 
     if (lyrics.lines.isEmpty()) {
         Text(
-            "Walang lyrics na nakita sa MIDI na ito. (Kailangan ng Lyric o Text events.)",
+            uiText(vm.appLanguage, "No lyrics were found in this MIDI file. (Lyric or Text events are required.)", "Walang lyrics na nakita sa MIDI na ito. (Kailangan ng Lyric o Text events.)"),
             color = KColors.Cream
         )
         return
@@ -197,7 +197,7 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
 }
 
 @Composable
-private fun PlayerControls(player: Player, syncMs: Int, onSyncChange: (Int) -> Unit) {
+private fun PlayerControls(player: Player, syncMs: Int, language: String, onSyncChange: (Int) -> Unit) {
     val status = player.status
 
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -210,8 +210,8 @@ private fun PlayerControls(player: Player, syncMs: Int, onSyncChange: (Int) -> U
         Spacer(Modifier.width(12.dp))
         Text(
             text = when (status) {
-                PlayerStatus.LOADING -> "Nilo-load ang SoundFont..."
-                PlayerStatus.ERROR -> "May error"
+                PlayerStatus.LOADING -> uiText(language, "Loading SoundFont...", "Nilo-load ang SoundFont...")
+                PlayerStatus.ERROR -> uiText(language, "Playback error", "May error")
                 else -> "${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
             },
             color = KColors.Gold,
@@ -256,7 +256,7 @@ private fun PlayerControls(player: Player, syncMs: Int, onSyncChange: (Int) -> U
         }
 
         Stepper(
-            label = "Sync ng lyrics",
+            label = uiText(vm.appLanguage, "Lyrics sync", "Sync ng lyrics"),
             value = "$syncMs ms",
             onMinus = { onSyncChange(-25) },
             onPlus = { onSyncChange(25) }
@@ -266,14 +266,14 @@ private fun PlayerControls(player: Player, syncMs: Int, onSyncChange: (Int) -> U
         if (melody != null) {
             val melodyMuted = melody in player.mutedChannels
             OutlinedButton(onClick = { player.toggleMute(melody) }) {
-                Text(if (melodyMuted) "🎤 Ibalik ang melody" else "🎤 I-mute ang melody (karaoke)")
+                Text(if (melodyMuted) uiText(vm.appLanguage, "🎤 Restore melody", "🎤 Ibalik ang melody") else uiText(vm.appLanguage, "🎤 Mute melody (karaoke)", "🎤 I-mute ang melody (karaoke)"))
             }
             Spacer(Modifier.height(4.dp))
         }
 
         if (player.channels.isNotEmpty()) {
             Text(
-                "I-mute ang channel (hal. ang melody para sa karaoke):",
+                uiText(vm.appLanguage, "Mute a channel (e.g. the melody for karaoke):", "I-mute ang channel (hal. melody para sa karaoke):"),
                 color = KColors.CreamDim,
                 style = MaterialTheme.typography.bodySmall
             )
