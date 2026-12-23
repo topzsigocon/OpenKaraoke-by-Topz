@@ -76,7 +76,7 @@ fun LibraryScreen(
             FilterChipButton(uiText(vm.appLanguage, "★ Favorites", "★ Paborito"), filter == LibraryFilter.FAVORITES, Modifier.weight(1f)) {
                 filter = LibraryFilter.FAVORITES
             }
-            FilterChipButton(uiText(vm.appLanguage, "🕘 Recent", "🕘 Recent"), filter == LibraryFilter.HISTORY, Modifier.weight(1f)) {
+            FilterChipButton(uiText(vm.appLanguage, "🕘 Recent", "🕘 Kamakailan"), filter == LibraryFilter.HISTORY, Modifier.weight(1f)) {
                 filter = LibraryFilter.HISTORY
             }
         }
@@ -87,20 +87,20 @@ fun LibraryScreen(
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text(uiText(vm.appLanguage, "Search: number, title, artist", "Search: number, title, artist")) },
+            placeholder = { Text(uiText(vm.appLanguage, "Search: number, title, artist", "Maghanap: numero, pamagat, artist")) },
             colors = fieldColors()
         )
         Spacer(Modifier.height(8.dp))
 
-        val zipNote = if (vm.zipSongCount > 0) " (${vm.zipSongCount} mula sa zip)" else ""
+        val zipNote = if (vm.zipSongCount > 0) " (${vm.zipSongCount} mula sa ZIP)" else ""
         val status = when {
-            filter == LibraryFilter.FAVORITES -> uiText(vm.appLanguage, "${results.size} favorites", "${results.size} favorites")
-            filter == LibraryFilter.HISTORY -> uiText(vm.appLanguage, "${results.size} recently played", "${results.size} recently played")
+            filter == LibraryFilter.FAVORITES -> uiText(vm.appLanguage, "${results.size} favorites", "${results.size} paborito")
+            filter == LibraryFilter.HISTORY -> uiText(vm.appLanguage, "${results.size} recently played", "${results.size} kamakailang na-play")
             vm.scanning -> uiText(vm.appLanguage, "Scanning... ${vm.scanProgress} found", "Nag-s-scan... ${vm.scanProgress} nahanap")
             query.isBlank() ->
                 uiText(vm.appLanguage, "${vm.songs.size} songs$zipNote", "${vm.songs.size} kanta$zipNote") +
-                    (if (vm.songs.size > results.size) uiText(vm.appLanguage, " • showing first ${results.size}; search to find more", " • unang ${results.size} ang showing; mag-search para sa iba") else "")
-            else -> uiText(vm.appLanguage, "${results.size} matches in ${vm.songs.size} songs", "${results.size} matches sa ${vm.songs.size} songs")
+                    (if (vm.songs.size > results.size) uiText(vm.appLanguage, " • showing first ${results.size}; search to find more", " • unang ${results.size} ang ipinapakita; maghanap para makita ang iba") else "")
+            else -> uiText(vm.appLanguage, "${results.size} matches in ${vm.songs.size} songs", "${results.size} tugma sa ${vm.songs.size} kanta")
         }
         Text(status, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
@@ -119,14 +119,14 @@ fun LibraryScreen(
         }
 
         if (filter == LibraryFilter.HISTORY && vm.history.isNotEmpty()) {
-            TextButton(onClick = { vm.clearHistory() }) { Text(uiText(vm.appLanguage, "Clear history", "Clear history")) }
+            TextButton(onClick = { vm.clearHistory() }) { Text(uiText(vm.appLanguage, "Clear history", "Burahin ang history")) }
         }
         if (filter != LibraryFilter.ALL && results.isEmpty()) {
             Text(
                 if (filter == LibraryFilter.FAVORITES) {
                     uiText(vm.appLanguage, "No favorites yet. Tap ☆ on a song to add it here.", "Wala pang favorites. I-tap ang ☆ sa song para idagdag dito.")
                 } else {
-                    uiText(vm.appLanguage, "No listening history yet. Played songs will appear here.", "Wala pang history. Dito lalabas ang mga kantang na-play mo.")
+                    uiText(vm.appLanguage, "No listening history yet. Played songs will appear here.", "Wala pang history. Dito lalabas ang mga kantang pinatugtog mo.")
                 },
                 color = KColors.CreamDim
             )

@@ -116,9 +116,9 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                     NowPlayingBar(vm) { player.song?.let { openSong = it } }
                     NavigationBar(containerColor = KColors.NavySurface) {
                         val items = listOf(
-                            "🎵" to "Library",
+                            "🎵" to uiText(vm.appLanguage, "Library", "Mga Kanta"),
                             "📋" to uiText(vm.appLanguage, "Queue (${vm.queue.size})", "Queue (${vm.queue.size})"),
-                            "⚙️" to "Settings"
+                            "⚙️" to uiText(vm.appLanguage, "Settings", "Mga Setting")
                         )
                         items.forEachIndexed { i, item ->
                             NavigationBarItem(
