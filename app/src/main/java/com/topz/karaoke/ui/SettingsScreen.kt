@@ -49,9 +49,9 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        Text("Language", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text(uiText(vm.appLanguage, "Language", "Wika"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Text(
-            "Choose the app language. English is the default; Taglish is optional.",
+            uiText(vm.appLanguage, "Choose the app language. English is the default; Taglish is optional.", "Piliin ang wika ng app. English ang default; puwedeng piliin ang Taglish."),
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
@@ -89,8 +89,8 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         for (kind in FileKind.values()) {
             val (label, count) = when (kind) {
                 FileKind.SONG -> uiText(vm.appLanguage, "Songs (.mid / .kar / .zip)", "Mga kanta (.mid / .kar / .zip)") to uiText(vm.appLanguage, "${vm.songs.size} found", "${vm.songs.size} nahanap")
-                FileKind.SOUNDFONT -> "SoundFont (.sf2)" to uiText(vm.appLanguage, "${vm.soundFontCount} found", "${vm.soundFontCount} nahanap")
-                FileKind.VIDEO -> "Background video" to uiText(vm.appLanguage, "${vm.videoCount} found", "${vm.videoCount} nahanap")
+                FileKind.SOUNDFONT -> uiText(vm.appLanguage, "SoundFont (.sf2)", "SoundFont (.sf2)") to uiText(vm.appLanguage, "${vm.soundFontCount} found", "${vm.soundFontCount} nahanap")
+                FileKind.VIDEO -> uiText(vm.appLanguage, "Background video", "Background video") to uiText(vm.appLanguage, "${vm.videoCount} found", "${vm.videoCount} nahanap")
             }
             val custom = vm.folders[kind]
             FolderCard(
@@ -98,6 +98,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                 path = custom ?: uiText(vm.appLanguage, "Default: OpenKaraoke/${kind.folder} on internal storage and SD card", "Default: OpenKaraoke/${kind.folder} sa internal storage at SD card"),
                 count = count,
                 isCustom = custom != null,
+                language = vm.appLanguage,
                 onPick = { picking = kind },
                 onReset = { vm.setFolder(kind, null) }
             )
@@ -132,7 +133,10 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
             title = uiText(vm.appLanguage, "Lyrics layout", "Layout ng lyrics"),
-            options = listOf(KaraokeLayout.DEFAULT to "Default", KaraokeLayout.TWO_LINE to "Two-line"),
+            options = listOf(
+                KaraokeLayout.DEFAULT to uiText(vm.appLanguage, "Default", "Default"),
+                KaraokeLayout.TWO_LINE to uiText(vm.appLanguage, "Two-line", "Dalawang linya")
+            ),
             selected = vm.karaokeLayout,
             onSelect = { vm.chooseKaraokeLayout(it) }
         )
@@ -144,14 +148,20 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
             title = uiText(vm.appLanguage, "Lyrics position", "Lyrics position"),
-            options = listOf(LyricsPosition.CENTER to "Center", LyricsPosition.BOTTOM to "Bottom"),
+            options = listOf(
+                LyricsPosition.CENTER to uiText(vm.appLanguage, "Center", "Gitna"),
+                LyricsPosition.BOTTOM to uiText(vm.appLanguage, "Bottom", "Ibaba")
+            ),
             selected = vm.lyricsPosition,
             onSelect = { vm.chooseLyricsPosition(it) }
         )
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
             title = uiText(vm.appLanguage, "Lyrics alignment", "Lyrics alignment"),
-            options = listOf(LyricsAlignment.CENTERED to "Centered", LyricsAlignment.OPPOSING to "Opposing"),
+            options = listOf(
+                LyricsAlignment.CENTERED to uiText(vm.appLanguage, "Centered", "Nakasentro"),
+                LyricsAlignment.OPPOSING to uiText(vm.appLanguage, "Opposing", "Magkabilang panig")
+            ),
             selected = vm.lyricsAlignment,
             onSelect = { vm.chooseLyricsAlignment(it) }
         )
@@ -244,6 +254,7 @@ private fun FolderCard(
     path: String,
     count: String,
     isCustom: Boolean,
+    language: String,
     onPick: () -> Unit,
     onReset: () -> Unit
 ) {
@@ -259,9 +270,11 @@ private fun FolderCard(
         Text(count, color = KColors.Gold, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
         Row {
-            OutlinedButton(onClick = onPick) { Text("Pumili ng folder") }
+            OutlinedButton(onClick = onPick) {
+                Text(uiText(language, "Choose folder", "Pumili ng folder"))
+            }
             if (isCustom) {
-                TextButton(onClick = onReset) { Text("I-reset") }
+                TextButton(onClick = onReset) { Text(uiText(language, "Reset", "I-reset")) }
             }
         }
     }

@@ -69,7 +69,7 @@ fun ExtraSettings(vm: KaraokeViewModel) {
     )
     Spacer(Modifier.height(8.dp))
 
-    ColorChoiceRow(vm.highlightColor) { vm.chooseHighlightColor(it) }
+    ColorChoiceRow(vm.appLanguage, vm.highlightColor) { vm.chooseHighlightColor(it) }
     Spacer(Modifier.height(8.dp))
 
     ChoiceRow(
@@ -121,20 +121,20 @@ fun ExtraSettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(16.dp))
 
     // ---------- Floating bubble ----------
-    SectionTitle("Floating bubble")
+    SectionTitle(uiText(vm.appLanguage, "Floating bubble", "Floating bubble"))
     ChoiceRow(
-        title = "Laki",
+        title = uiText(vm.appLanguage, "Size", "Laki"),
         options = listOf(
-            BubbleSize.SMALL to "Maliit",
+            BubbleSize.SMALL to uiText(vm.appLanguage, "Small", "Maliit"),
             BubbleSize.MEDIUM to "Medium",
-            BubbleSize.LARGE to "Malaki"
+            BubbleSize.LARGE to uiText(vm.appLanguage, "Large", "Malaki")
         ),
         selected = vm.bubbleSize,
         onSelect = { vm.chooseBubbleSize(it) }
     )
     Spacer(Modifier.height(8.dp))
 
-    Text("Opacity: ${vm.bubbleOpacityPercent}%", color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(vm.appLanguage, "Opacity: ${vm.bubbleOpacityPercent}%", "Linaw: ${vm.bubbleOpacityPercent}%"), color = KColors.Cream, fontWeight = FontWeight.Bold)
     Slider(
         value = vm.bubbleOpacityPercent.toFloat(),
         onValueChange = { vm.changeBubbleOpacity(it.roundToInt()) },
@@ -142,12 +142,15 @@ fun ExtraSettings(vm: KaraokeViewModel) {
         colors = sliderColors()
     )
     ChoiceRow(
-        title = "Unang puwesto",
-        options = listOf(BubbleSide.RIGHT to "Kanan", BubbleSide.LEFT to "Kaliwa"),
+        title = uiText(vm.appLanguage, "Position", "Puwesto"),
+        options = listOf(
+            BubbleSide.RIGHT to uiText(vm.appLanguage, "Right", "Kanan"),
+            BubbleSide.LEFT to uiText(vm.appLanguage, "Left", "Kaliwa")
+        ),
         selected = vm.bubbleSide,
         onSelect = { vm.chooseBubbleSide(it) }
     )
-    Hint("Hilahin ang bubble para ilipat kahit saan. Ang opacity ay para sa saradong bubble.")
+    Hint(uiText(vm.appLanguage, "Drag the bubble to move it anywhere. Opacity applies when the bubble is collapsed.", "I-drag ang bubble para ilipat kahit saan. Ang opacity ay para sa saradong bubble."))
     Spacer(Modifier.height(16.dp))
 
     // ---------- Encoding ng lyrics ----------
@@ -184,8 +187,8 @@ private fun sliderColors() = SliderDefaults.colors(
 
 /** Mga button na may mismong kulay ng highlight; ang napili ay may puting gilid. */
 @Composable
-private fun ColorChoiceRow(selected: HighlightColor, onSelect: (HighlightColor) -> Unit) {
-    Text("Highlight color", color = KColors.Cream, fontWeight = FontWeight.Bold)
+private fun ColorChoiceRow(language: String, selected: HighlightColor, onSelect: (HighlightColor) -> Unit) {
+    Text(uiText(language, "Highlight color", "Kulay ng highlight"), color = KColors.Cream, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(4.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (color in HighlightColor.values()) {
@@ -202,7 +205,13 @@ private fun ColorChoiceRow(selected: HighlightColor, onSelect: (HighlightColor) 
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(color.label(), color = KColors.Navy, fontWeight = FontWeight.Bold)
+                val colorName = when (color) {
+                    HighlightColor.GOLD -> uiText(language, "Gold", "Ginto")
+                    HighlightColor.CYAN -> "Cyan"
+                    HighlightColor.PINK -> uiText(language, "Pink", "Pink")
+                    HighlightColor.GREEN -> uiText(language, "Green", "Berde")
+                }
+                Text(colorName, color = KColors.Navy, fontWeight = FontWeight.Bold)
             }
         }
     }

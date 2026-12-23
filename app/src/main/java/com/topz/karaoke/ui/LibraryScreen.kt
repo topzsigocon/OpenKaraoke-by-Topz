@@ -107,8 +107,11 @@ fun LibraryScreen(
 
         if (!vm.scanning && vm.songs.isEmpty()) {
             NoticeCard(
-                message = "Walang nahanap na kanta. Ilagay ang .mid / .kar (o zip na may MIDI) sa folder na " +
-                    "OpenKaraoke/songs, o piliin ang sarili mong folder.",
+                message = uiText(
+                    vm.appLanguage,
+                    "No songs found. Put .mid / .kar files (or a zip containing MIDI files) in OpenKaraoke/songs, or choose your own folder.",
+                    "Walang nahanap na kanta. Ilagay ang .mid / .kar (o zip na may MIDI) sa OpenKaraoke/songs, o pumili ng sariling folder."
+                ),
                 buttonText = uiText(vm.appLanguage, "Choose folder", "Pumili ng folder"),
                 onClick = onOpenSettings
             )
@@ -136,6 +139,7 @@ fun LibraryScreen(
             items(results, key = { it.key }) { song ->
                 SongRow(
                     song,
+                    language = vm.appLanguage,
                     favorite = vm.isFavorite(song),
                     onToggleFavorite = { vm.toggleFavorite(song) },
                     onOpen = { onOpenSong(song) }
@@ -151,6 +155,7 @@ fun LibraryScreen(
 @Composable
 private fun SongRow(
     song: Song,
+    language: String,
     favorite: Boolean,
     onToggleFavorite: () -> Unit,
     onOpen: () -> Unit,
@@ -190,7 +195,9 @@ private fun SongRow(
         ) {
             Text(if (favorite) "★" else "☆", color = KColors.Gold, fontSize = 22.sp)
         }
-        Button(onClick = onAdd, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("+ Queue") }
+        Button(onClick = onAdd, contentPadding = PaddingValues(horizontal = 10.dp)) {
+            Text(uiText(language, "+ Queue", "+ Idagdag sa pila"))
+        }
     }
 }
 
