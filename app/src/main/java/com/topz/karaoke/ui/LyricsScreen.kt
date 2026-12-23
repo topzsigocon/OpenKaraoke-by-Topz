@@ -256,7 +256,7 @@ private fun PlayerControls(player: Player, syncMs: Int, language: String, onSync
         }
 
         Stepper(
-            label = uiText(vm.appLanguage, "Lyrics sync", "Sync ng lyrics"),
+            label = uiText(language, "Lyrics sync", "Sync ng lyrics"),
             value = "$syncMs ms",
             onMinus = { onSyncChange(-25) },
             onPlus = { onSyncChange(25) }
@@ -266,14 +266,14 @@ private fun PlayerControls(player: Player, syncMs: Int, language: String, onSync
         if (melody != null) {
             val melodyMuted = melody in player.mutedChannels
             OutlinedButton(onClick = { player.toggleMute(melody) }) {
-                Text(if (melodyMuted) uiText(vm.appLanguage, "🎤 Restore melody", "🎤 Ibalik ang melody") else uiText(vm.appLanguage, "🎤 Mute melody (karaoke)", "🎤 I-mute ang melody (karaoke)"))
+                Text(if (melodyMuted) uiText(language, "🎤 Restore melody", "🎤 Ibalik ang melody") else uiText(language, "🎤 Mute melody (karaoke)", "🎤 I-mute ang melody (karaoke)"))
             }
             Spacer(Modifier.height(4.dp))
         }
 
         if (player.channels.isNotEmpty()) {
             Text(
-                uiText(vm.appLanguage, "Mute a channel (e.g. the melody for karaoke):", "I-mute ang channel (hal. melody para sa karaoke):"),
+                uiText(language, "Mute a channel (e.g. the melody for karaoke):", "I-mute ang channel (hal. melody para sa karaoke):"),
                 color = KColors.CreamDim,
                 style = MaterialTheme.typography.bodySmall
             )
