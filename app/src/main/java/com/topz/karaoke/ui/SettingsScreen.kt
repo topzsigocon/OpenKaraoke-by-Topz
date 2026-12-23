@@ -49,32 +49,53 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        Text("Storage", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text("Language", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Choose the app language. English is the default; Taglish is optional.",
+            color = KColors.CreamDim,
+            style = MaterialTheme.typography.bodySmall
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val englishSelected = vm.appLanguage == "ENGLISH"
+            if (englishSelected) {
+                Button(onClick = { vm.chooseAppLanguage("ENGLISH") }, modifier = Modifier.weight(1f)) { Text("English") }
+            } else {
+                OutlinedButton(onClick = { vm.chooseAppLanguage("ENGLISH") }, modifier = Modifier.weight(1f)) { Text("English") }
+            }
+            if (!englishSelected) {
+                Button(onClick = { vm.chooseAppLanguage("TAGLISH") }, modifier = Modifier.weight(1f)) { Text("Taglish") }
+            } else {
+                OutlinedButton(onClick = { vm.chooseAppLanguage("TAGLISH") }, modifier = Modifier.weight(1f)) { Text("Taglish") }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Text(uiText(vm.appLanguage, "Storage", "Storage"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         if (vm.hasAccess) {
-            Text("✅ May access sa storage (kasama ang SD card)", color = KColors.Cream)
+            Text(uiText(vm.appLanguage, "✅ Storage access granted (including SD card)", "✅ May storage access na (kasama ang SD card)"), color = KColors.Cream)
         } else {
             NoticeCard(
-                message = "Kailangan ng access sa storage para mabasa ang SD card.",
-                buttonText = "Bigyan ng access",
+                message = uiText(vm.appLanguage, "Storage access is required to read the SD card.", "Kailangan ng storage access para mabasa ang SD card." ),
+                buttonText = uiText(vm.appLanguage, "Grant access", "Bigyan ng access"),
                 onClick = onRequestAccess
             )
         }
 
         Spacer(Modifier.height(20.dp))
-        Text("Mga folder", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text(uiText(vm.appLanguage, "Folders", "Mga folder"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
 
         for (kind in FileKind.values()) {
             val (label, count) = when (kind) {
-                FileKind.SONG -> "Mga kanta (.mid / .kar / .zip)" to "${vm.songs.size} nahanap"
-                FileKind.SOUNDFONT -> "SoundFont (.sf2)" to "${vm.soundFontCount} nahanap"
-                FileKind.VIDEO -> "Background video" to "${vm.videoCount} nahanap"
+                FileKind.SONG -> uiText(vm.appLanguage, "Songs (.mid / .kar / .zip)", "Mga kanta (.mid / .kar / .zip)") to uiText(vm.appLanguage, "${vm.songs.size} found", "${vm.songs.size} nahanap")
+                FileKind.SOUNDFONT -> "SoundFont (.sf2)" to uiText(vm.appLanguage, "${vm.soundFontCount} found", "${vm.soundFontCount} nahanap")
+                FileKind.VIDEO -> "Background video" to uiText(vm.appLanguage, "${vm.videoCount} found", "${vm.videoCount} nahanap")
             }
             val custom = vm.folders[kind]
             FolderCard(
                 label = label,
-                path = custom ?: "Default: OpenKaraoke/${kind.folder} sa internal at SD card",
+                path = custom ?: uiText(vm.appLanguage, "Default: OpenKaraoke/${kind.folder} on internal storage and SD card", "Default: OpenKaraoke/${kind.folder} sa internal storage at SD card"),
                 count = count,
                 isCustom = custom != null,
                 onPick = { picking = kind },
@@ -86,13 +107,12 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Background video", color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text(uiText(vm.appLanguage, "Background video", "Background video"), color = KColors.Cream, fontWeight = FontWeight.Bold)
                 Text(
                     if (vm.videoFiles.isEmpty()) {
-                        "Walang video na nahanap sa folder ng video."
+                        uiText(vm.appLanguage, "No videos found in the video folder.", "Walang video na nakita sa video folder.")
                     } else {
-                        "Random na video mula sa ${vm.videoFiles.size} nahanap, sa likod ng lyrics. " +
-                            "Kung nauutal ang tunog, patayin ito."
+                        uiText(vm.appLanguage, "A random video from ${vm.videoFiles.size} found files plays behind the lyrics. Turn it off if audio stutters.", "Random na video mula sa ${vm.videoFiles.size} files ang ipapakita sa likod ng lyrics. I-off kung nauutal ang audio.")
                     },
                     color = KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall
@@ -101,9 +121,9 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             Switch(checked = vm.videoEnabled, onCheckedChange = { vm.toggleVideo() })
         }
         Spacer(Modifier.height(16.dp))
-        Text("Karaoke Mode", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text(uiText(vm.appLanguage, "Karaoke Mode", "Karaoke Mode"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Text(
-            "Ang Default ang kasalukuyang ayos. Binabago lang ng mga option dito ang itsura ng Karaoke Mode.",
+            uiText(vm.appLanguage, "Default keeps the current layout. These options only change the appearance of Karaoke Mode.", "Default ang kasalukuyang layout. Itsura lang ng Karaoke Mode ang binabago ng options dito."),
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
@@ -111,59 +131,57 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         KaraokePreview(vm.karaokeLayout, vm.lyricsPosition, vm.lyricsAlignment, vm.karaokeStyle)
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
-            title = "Layout ng lyrics",
+            title = uiText(vm.appLanguage, "Lyrics layout", "Layout ng lyrics"),
             options = listOf(KaraokeLayout.DEFAULT to "Default", KaraokeLayout.TWO_LINE to "Two-line"),
             selected = vm.karaokeLayout,
             onSelect = { vm.chooseKaraokeLayout(it) }
         )
         Text(
-            "Default: kasalukuyang linya, at ang susunod na mas maliit sa ibaba. " +
-                "Two-line: dalawang linya ang nakikita at nagpapalitan.",
+            uiText(vm.appLanguage, "Default: current line with the next line smaller below. Two-line: two lines alternate on screen.", "Default: current line, tapos mas maliit ang next line sa ibaba. Two-line: dalawang linya ang salitan sa screen."),
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
-            title = "Lyrics position",
+            title = uiText(vm.appLanguage, "Lyrics position", "Lyrics position"),
             options = listOf(LyricsPosition.CENTER to "Center", LyricsPosition.BOTTOM to "Bottom"),
             selected = vm.lyricsPosition,
             onSelect = { vm.chooseLyricsPosition(it) }
         )
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
-            title = "Lyrics alignment",
+            title = uiText(vm.appLanguage, "Lyrics alignment", "Lyrics alignment"),
             options = listOf(LyricsAlignment.CENTERED to "Centered", LyricsAlignment.OPPOSING to "Opposing"),
             selected = vm.lyricsAlignment,
             onSelect = { vm.chooseLyricsAlignment(it) }
         )
         Text(
-            "Opposing: ang unang linya ay sa kaliwa at ang pangalawa ay sa kanan.",
+            uiText(vm.appLanguage, "Opposing: the first line is on the left and the second line is on the right.", "Opposing: nasa left ang first line at nasa right ang second line."),
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(12.dp))
-        Text("Pahinga bago magsimula ang kanta", color = KColors.Cream, fontWeight = FontWeight.Bold)
+        Text(uiText(vm.appLanguage, "Pre-song countdown", "Pahinga bago magsimula ang kanta"), color = KColors.Cream, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { vm.changeIntroSeconds(-1) }) { Text("−") }
             Text(
-                if (vm.introSeconds == 0) "Walang pahinga" else "${vm.introSeconds} segundo",
+                if (vm.introSeconds == 0) uiText(vm.appLanguage, "No countdown", "Walang countdown") else uiText(vm.appLanguage, "${vm.introSeconds} seconds", "${vm.introSeconds} segundo"),
                 color = KColors.Gold,
                 fontWeight = FontWeight.Bold
             )
             TextButton(onClick = { vm.changeIntroSeconds(1) }) { Text("+") }
         }
         Text(
-            "Habang naghihintay, ipinapakita sa gitna ang pamagat, artist at numero ng kanta. " +
-                "Sa Karaoke Mode lang ito; 0 ang walang pahinga.",
+            uiText(vm.appLanguage, "While waiting, the song title, artist, and number appear in the center. Karaoke Mode only; 0 disables the countdown.", "Habang naghihintay, lalabas sa center ang title, artist, at song number. Karaoke Mode lang ito; 0 para walang countdown."),
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Awtomatikong Karaoke Mode", color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text(uiText(vm.appLanguage, "Automatic Karaoke Mode", "Automatic Karaoke Mode"), color = KColors.Cream, fontWeight = FontWeight.Bold)
                 Text(
-                    "Kusang papasok sa Karaoke Mode kapag nagsimula ang kanta, kasama ang pahinga at pamagat.",
+                    uiText(vm.appLanguage, "Automatically enter Karaoke Mode when a song starts, including the countdown and title card.", "Automatic na papasok sa Karaoke Mode kapag nag-start ang song, kasama ang countdown at title card."),
                     color = KColors.CreamDim,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -178,10 +196,10 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         MicPanel(vm)
         Spacer(Modifier.height(16.dp))
         Spacer(Modifier.height(8.dp))
-        Text("SoundFont na gagamitin", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text(uiText(vm.appLanguage, "SoundFont", "SoundFont na gagamitin"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         SoundFontRow(
-            name = "Default (GeneralUser GS, kasama sa app)",
+            name = uiText(vm.appLanguage, "Default (GeneralUser GS, included)", "Default (GeneralUser GS, kasama sa app)"),
             selected = vm.activeSoundFont == null,
             onClick = { vm.selectSoundFont(null) }
         )
@@ -193,15 +211,14 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             )
         }
         Text(
-            "Ilagay ang iyong .sf2 sa folder ng SoundFont at i-scan ulit. Ang napakalalaking SF2 " +
-                "(100 MB pataas) ay maaaring maubusan ng memorya sa phone. Magagamit ang bago sa susunod na kantang i-play.",
+            uiText(vm.appLanguage, "Place your .sf2 file in the SoundFont folder and scan again. Very large SF2 files (100 MB+) may run out of phone memory. The new SoundFont will be used on the next song.", "Ilagay ang .sf2 sa SoundFont folder at mag-scan ulit. Ang malaking SF2 (100 MB+) puwedeng makaubos ng phone memory. Sa next song gagamitin ang bagong SoundFont."),
             color = KColors.CreamDim,
             style = MaterialTheme.typography.bodySmall
         )
         Spacer(Modifier.height(16.dp))
 
         Button(onClick = { vm.rescan() }, enabled = vm.hasAccess && !vm.scanning) {
-            Text(if (vm.scanning) "Nag-i-scan..." else "I-scan ulit")
+            Text(if (vm.scanning) uiText(vm.appLanguage, "Scanning...", "Nag-s-scan...") else uiText(vm.appLanguage, "Scan again", "I-scan ulit"))
         }
         Spacer(Modifier.height(96.dp))
     }

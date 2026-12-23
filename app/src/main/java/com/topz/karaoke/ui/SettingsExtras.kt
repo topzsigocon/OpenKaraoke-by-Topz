@@ -34,14 +34,14 @@ import kotlin.math.roundToInt
 
 /** (code ng charset, paliwanag). "AUTO" = UTF-8; kung hindi valid, Windows-1252. */
 private val ENCODINGS = listOf(
-    "AUTO" to "Auto (UTF-8; kung hindi, Windows-1252)",
+    "AUTO" to "Auto (UTF-8; fallback to Windows-1252)",
     "UTF-8" to "UTF-8",
-    "windows-1252" to "Windows-1252 (Kanluranin, Tagalog)",
+    "windows-1252" to "Windows-1252 (Western, Tagalog)",
     "windows-874" to "Thai (Windows-874)",
-    "Shift_JIS" to "Hapon (Shift_JIS)",
-    "GBK" to "Tsino, simplified (GBK)",
-    "Big5" to "Tsino, traditional (Big5)",
-    "EUC-KR" to "Koreano (EUC-KR)",
+    "Shift_JIS" to "Japanese (Shift_JIS)",
+    "GBK" to "Chinese, Simplified (GBK)",
+    "Big5" to "Chinese, Traditional (Big5)",
+    "EUC-KR" to "Korean (EUC-KR)",
     "windows-1251" to "Cyrillic (Windows-1251)"
 )
 
@@ -52,16 +52,16 @@ private val ENCODINGS = listOf(
 @Composable
 fun ExtraSettings(vm: KaraokeViewModel) {
     // ---------- Itsura ng lyrics ----------
-    SectionTitle("Itsura ng lyrics (Karaoke Mode)")
-    Hint("Ang mga default ay ang kasalukuyang itsura. Makikita ang epekto sa preview sa itaas.")
+    SectionTitle(uiText(vm.appLanguage, "Lyrics appearance (Karaoke Mode)", "Itsura ng lyrics (Karaoke Mode)"))
+    Hint(uiText(vm.appLanguage, "Defaults keep the current appearance. Changes are shown in the preview above.", "Default ang current appearance. Makikita ang changes sa preview sa itaas."))
     Spacer(Modifier.height(8.dp))
 
     ChoiceRow(
-        title = "Laki ng letra",
+        title = uiText(vm.appLanguage, "Text size", "Laki ng letra"),
         options = listOf(
-            LyricsSize.SMALL to "Maliit",
+            LyricsSize.SMALL to uiText(vm.appLanguage, "Small", "Maliit"),
             LyricsSize.MEDIUM to "Medium",
-            LyricsSize.LARGE to "Malaki",
+            LyricsSize.LARGE to uiText(vm.appLanguage, "Large", "Malaki"),
             LyricsSize.XLARGE to "XL"
         ),
         selected = vm.lyricsSize,
@@ -73,19 +73,19 @@ fun ExtraSettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(8.dp))
 
     ChoiceRow(
-        title = "Uri ng titik",
+        title = uiText(vm.appLanguage, "Text case", "Uri ng titik"),
         options = listOf(
-            LyricsCase.ORIGINAL to "Orihinal",
+            LyricsCase.ORIGINAL to uiText(vm.appLanguage, "Original", "Original"),
             LyricsCase.UPPERCASE to "ABC",
             LyricsCase.TITLE to "Abc"
         ),
         selected = vm.lyricsCase,
         onSelect = { vm.chooseLyricsCase(it) }
     )
-    Hint("ABC: lahat malalaking titik. Abc: karaniwan (ang unang titik lang ng salita ang malaki).")
+    Hint(uiText(vm.appLanguage, "ABC: all uppercase. Abc: normal title case.", "ABC: lahat uppercase. Abc: normal capitalization."))
     Spacer(Modifier.height(8.dp))
 
-    Text("Dilim ng video: ${vm.videoDimPercent}%", color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(vm.appLanguage, "Video dim: ${vm.videoDimPercent}%", "Dilim ng video: ${vm.videoDimPercent}%"), color = KColors.Cream, fontWeight = FontWeight.Bold)
     Slider(
         value = vm.videoDimPercent.toFloat(),
         onValueChange = { vm.changeVideoDim(it.roundToInt()) },
@@ -95,27 +95,26 @@ fun ExtraSettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(16.dp))
 
     // ---------- Tunog at performance ----------
-    SectionTitle("Tunog at performance")
+    SectionTitle(uiText(vm.appLanguage, "Audio and performance", "Tunog at performance"))
     ChoiceRow(
-        title = "Performance mode",
+        title = uiText(vm.appLanguage, "Performance mode", "Performance mode"),
         options = listOf(
-            PerformanceMode.HIGH to "Mataas",
-            PerformanceMode.MEDIUM to "Katamtaman",
-            PerformanceMode.ECONOMY to "Matipid"
+            PerformanceMode.HIGH to uiText(vm.appLanguage, "High", "High"),
+            PerformanceMode.MEDIUM to uiText(vm.appLanguage, "Balanced", "Balanced"),
+            PerformanceMode.ECONOMY to uiText(vm.appLanguage, "Economy", "Matipid")
         ),
         selected = vm.performanceMode,
         onSelect = { vm.choosePerformanceMode(it) }
     )
     Hint(
-        "Mataas: hanggang 64 sabay-sabay na note. Katamtaman: 40. Matipid: 24 at walang background video. " +
-            "Piliin ang Matipid kung nauutal ang tunog."
+        uiText(vm.appLanguage, "High: up to 64 simultaneous notes. Balanced: 40. Economy: 24 and disables background video. Choose Economy if audio stutters.", "High: hanggang 64 notes sabay-sabay. Balanced: 40. Economy: 24 at naka-off ang background video. Piliin ang Economy kung nauutal ang audio.")
     )
     Spacer(Modifier.height(12.dp))
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("I-mute ang melody bilang default", color = KColors.Cream, fontWeight = FontWeight.Bold)
-            Hint("Para sa mga kantang wala pang naka-save na setting. Mababago mo pa rin sa bawat kanta.")
+            Text(uiText(vm.appLanguage, "Mute melody by default", "I-mute ang melody by default"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+            Hint(uiText(vm.appLanguage, "Applies to songs without saved settings. You can still change it per song.", "Para sa songs na walang saved settings. Puwede pa ring baguhin per song."))
         }
         Switch(checked = vm.muteMelodyDefault, onCheckedChange = { vm.toggleMuteMelodyDefault() })
     }
@@ -152,10 +151,9 @@ fun ExtraSettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(16.dp))
 
     // ---------- Encoding ng lyrics ----------
-    SectionTitle("Encoding ng lyrics")
+    SectionTitle(uiText(vm.appLanguage, "Lyrics encoding", "Encoding ng lyrics"))
     Hint(
-        "Pumili ng iba kung sira ang mga titik ng lyrics (halimbawa mga kantang Thai, Hapon, Tsino, o Koreano). " +
-            "Gagana ito sa susunod na kantang bubuksan."
+        uiText(vm.appLanguage, "Choose another encoding if lyric characters look incorrect (for example, Thai, Japanese, Chinese, or Korean songs). Applies to the next song you open.", "Pumili ng ibang encoding kung garbled ang lyrics (hal. Thai, Japanese, Chinese, Korean). Sa next song na bubuksan ito mag-a-apply.")
     )
     for ((code, label) in ENCODINGS) {
         SoundFontRow(
@@ -187,7 +185,7 @@ private fun sliderColors() = SliderDefaults.colors(
 /** Mga button na may mismong kulay ng highlight; ang napili ay may puting gilid. */
 @Composable
 private fun ColorChoiceRow(selected: HighlightColor, onSelect: (HighlightColor) -> Unit) {
-    Text("Kulay ng highlight", color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text("Highlight color", color = KColors.Cream, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(4.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (color in HighlightColor.values()) {

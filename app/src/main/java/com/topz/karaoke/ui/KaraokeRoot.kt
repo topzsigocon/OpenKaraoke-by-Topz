@@ -117,7 +117,7 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                     NavigationBar(containerColor = KColors.NavySurface) {
                         val items = listOf(
                             "🎵" to "Library",
-                            "📋" to "Queue (${vm.queue.size})",
+                            "📋" to uiText(vm.appLanguage, "Queue (${vm.queue.size})", "Queue (${vm.queue.size})"),
                             "⚙️" to "Settings"
                         )
                         items.forEachIndexed { i, item ->
@@ -174,10 +174,10 @@ private fun NowPlayingBar(vm: KaraokeViewModel, onOpen: () -> Unit) {
     if (song == null || player.status == PlayerStatus.IDLE) return
 
     val statusText = when (player.status) {
-        PlayerStatus.LOADING -> "Nilo-load..."
-        PlayerStatus.PLAYING -> "Tumutugtog • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
-        PlayerStatus.PAUSED -> "Naka-pause • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}"
-        PlayerStatus.ERROR -> "May error — pindutin para makita"
+        PlayerStatus.LOADING -> uiText(vm.appLanguage, "Loading...", "Nilo-load...")
+        PlayerStatus.PLAYING -> uiText(vm.appLanguage, "Playing • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}", "Tumutugtog • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}")
+        PlayerStatus.PAUSED -> uiText(vm.appLanguage, "Paused • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}", "Naka-pause • ${formatMs(player.positionMs)} / ${formatMs(player.durationMs)}")
+        PlayerStatus.ERROR -> uiText(vm.appLanguage, "Playback error — tap to view", "May error — i-tap para makita")
         PlayerStatus.IDLE -> ""
     }
 

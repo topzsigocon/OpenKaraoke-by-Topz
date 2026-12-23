@@ -64,19 +64,19 @@ fun LibraryScreen(
 
         if (!vm.hasAccess) {
             NoticeCard(
-                message = "Kailangan ng access sa storage para mabasa ang mga kanta sa SD card.",
-                buttonText = "Bigyan ng access",
+                message = uiText(vm.appLanguage, "Storage access is required to read songs from the SD card.", "Kailangan ng storage access para mabasa ang songs sa SD card."),
+                buttonText = uiText(vm.appLanguage, "Grant access", "Bigyan ng access"),
                 onClick = onRequestAccess
             )
             return@Column
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChipButton("Lahat", filter == LibraryFilter.ALL, Modifier.weight(1f)) { filter = LibraryFilter.ALL }
-            FilterChipButton("★ Paborito", filter == LibraryFilter.FAVORITES, Modifier.weight(1f)) {
+            FilterChipButton(uiText(vm.appLanguage, "All", "Lahat"), filter == LibraryFilter.ALL, Modifier.weight(1f)) { filter = LibraryFilter.ALL }
+            FilterChipButton(uiText(vm.appLanguage, "★ Favorites", "★ Paborito"), filter == LibraryFilter.FAVORITES, Modifier.weight(1f)) {
                 filter = LibraryFilter.FAVORITES
             }
-            FilterChipButton("🕘 Kamakailan", filter == LibraryFilter.HISTORY, Modifier.weight(1f)) {
+            FilterChipButton(uiText(vm.appLanguage, "🕘 Recent", "🕘 Recent"), filter == LibraryFilter.HISTORY, Modifier.weight(1f)) {
                 filter = LibraryFilter.HISTORY
             }
         }
@@ -87,20 +87,20 @@ fun LibraryScreen(
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("Hanapin: numero, pamagat, artist") },
+            placeholder = { Text(uiText(vm.appLanguage, "Search: number, title, artist", "Search: number, title, artist")) },
             colors = fieldColors()
         )
         Spacer(Modifier.height(8.dp))
 
         val zipNote = if (vm.zipSongCount > 0) " (${vm.zipSongCount} mula sa zip)" else ""
         val status = when {
-            filter == LibraryFilter.FAVORITES -> "${results.size} paborito"
-            filter == LibraryFilter.HISTORY -> "${results.size} kamakailang kinanta"
-            vm.scanning -> "Nag-i-scan... ${vm.scanProgress} na ang nahanap"
+            filter == LibraryFilter.FAVORITES -> uiText(vm.appLanguage, "${results.size} favorites", "${results.size} favorites")
+            filter == LibraryFilter.HISTORY -> uiText(vm.appLanguage, "${results.size} recently played", "${results.size} recently played")
+            vm.scanning -> uiText(vm.appLanguage, "Scanning... ${vm.scanProgress} found", "Nag-s-scan... ${vm.scanProgress} nahanap")
             query.isBlank() ->
-                "${vm.songs.size} na kanta$zipNote" +
-                    (if (vm.songs.size > results.size) " • unang ${results.size} ang ipinapakita, mag-search para sa iba" else "")
-            else -> "${results.size} tugma sa ${vm.songs.size} na kanta"
+                uiText(vm.appLanguage, "${vm.songs.size} songs$zipNote", "${vm.songs.size} kanta$zipNote") +
+                    (if (vm.songs.size > results.size) uiText(vm.appLanguage, " • showing first ${results.size}; search to find more", " • unang ${results.size} ang showing; mag-search para sa iba") else "")
+            else -> uiText(vm.appLanguage, "${results.size} matches in ${vm.songs.size} songs", "${results.size} matches sa ${vm.songs.size} songs")
         }
         Text(status, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
@@ -109,21 +109,21 @@ fun LibraryScreen(
             NoticeCard(
                 message = "Walang nahanap na kanta. Ilagay ang .mid / .kar (o zip na may MIDI) sa folder na " +
                     "OpenKaraoke/songs, o piliin ang sarili mong folder.",
-                buttonText = "Pumili ng folder",
+                buttonText = uiText(vm.appLanguage, "Choose folder", "Pumili ng folder"),
                 onClick = onOpenSettings
             )
             return@Column
         }
 
         if (filter == LibraryFilter.HISTORY && vm.history.isNotEmpty()) {
-            TextButton(onClick = { vm.clearHistory() }) { Text("Burahin ang history") }
+            TextButton(onClick = { vm.clearHistory() }) { Text(uiText(vm.appLanguage, "Clear history", "Clear history")) }
         }
         if (filter != LibraryFilter.ALL && results.isEmpty()) {
             Text(
                 if (filter == LibraryFilter.FAVORITES) {
-                    "Wala pang paborito. Pindutin ang ☆ sa isang kanta para idagdag dito."
+                    uiText(vm.appLanguage, "No favorites yet. Tap ☆ on a song to add it here.", "Wala pang favorites. I-tap ang ☆ sa song para idagdag dito.")
                 } else {
-                    "Wala pang history. Lalabas dito ang mga kantang pinatugtog mo."
+                    uiText(vm.appLanguage, "No listening history yet. Played songs will appear here.", "Wala pang history. Dito lalabas ang mga kantang na-play mo.")
                 },
                 color = KColors.CreamDim
             )
@@ -141,7 +141,7 @@ fun LibraryScreen(
                     onOpen = { onOpenSong(song) }
                 ) {
                     vm.enqueue(song)
-                    Toast.makeText(context, "Naidagdag: ${song.title}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, uiText(vm.appLanguage, "Added: ${song.title}", "Naidagdag: ${song.title}"), Toast.LENGTH_SHORT).show()
                 }
             }
         }
