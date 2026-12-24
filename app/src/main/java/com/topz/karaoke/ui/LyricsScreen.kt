@@ -242,13 +242,13 @@ private fun PlayerControls(player: Player, syncMs: Int, language: String, onSync
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Stepper(
-                label = uiText(vm.appLanguage, "Key", "Tono"),
+                label = uiText(language, "Key", "Tono"),
                 value = (if (player.transpose > 0) "+" else "") + player.transpose,
                 onMinus = { player.changeTranspose(-1) },
                 onPlus = { player.changeTranspose(1) }
             )
             Stepper(
-                label = uiText(vm.appLanguage, "Tempo", "Bilis"),
+                label = uiText(language, "Tempo", "Bilis"),
                 value = "${player.tempoPercent}%",
                 onMinus = { player.changeTempo(-5) },
                 onPlus = { player.changeTempo(5) }
