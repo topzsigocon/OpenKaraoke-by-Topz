@@ -83,15 +83,15 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
             contentAlignment = Alignment.Center
         ) {
             if (song == null) {
-                CenterMessage("🎤 OpenKaraoke", uiText(vm.appLanguage, "Tap the bubble (123) and enter a song number.", "Tap ang bubble (123) at i-type ang song number."))
+                CenterMessage("🎤 OpenKaraoke", uiText(vm.appLanguage, "Tap the bubble (123) and enter the song number.", "I-tap ang bubble (123) at ilagay ang numero ng kanta."))
             } else if (player.status == PlayerStatus.ERROR) {
-                CenterMessage(uiText(vm.appLanguage, "Playback error", "May playback error"), player.errorMessage ?: "")
+                CenterMessage(uiText(vm.appLanguage, "Playback error", "May error sa playback"), player.errorMessage ?: "")
             } else if (player.introActive) {
                 IntroCard(song)
             } else if (lyrics == null) {
-                CenterMessage(song.title, uiText(vm.appLanguage, "Loading...", "Naglo-load..."))
+                CenterMessage(song.title, uiText(vm.appLanguage, "Loading...", "Nilo-load..."))
             } else if (lyrics.lines.isEmpty()) {
-                CenterMessage("♪ ${song.title} ♪", uiText(vm.appLanguage, "This song has no lyrics.", "Walang lyrics ang song na ito."))
+                CenterMessage("♪ ${song.title} ♪", uiText(vm.appLanguage, "No lyrics available for this song.", "Walang lyrics ang kantang ito."))
             } else {
                 // Position: Center (default) o Bottom
                 val atBottom = vm.lyricsPosition == LyricsPosition.BOTTOM
@@ -274,13 +274,13 @@ private fun QueuePeekDialog(vm: KaraokeViewModel, onDismiss: () -> Unit) {
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(
-                    uiText(vm.appLanguage, "Up next (${vm.queue.size})", "Next na kanta (${vm.queue.size})"),
+                    uiText(vm.appLanguage, "Up next (${vm.queue.size})", "Susunod na kanta (${vm.queue.size})"),
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium
                 )
                 if (vm.queue.isEmpty()) {
-                    Text(uiText(vm.appLanguage, "The queue is empty.", "Walang laman ang queue."), color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp))
+                    Text(uiText(vm.appLanguage, "The queue is empty.", "Walang nakapila."), color = KColors.CreamDim, modifier = Modifier.padding(vertical = 12.dp))
                 }
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
                     itemsIndexed(vm.queue) { index, song ->

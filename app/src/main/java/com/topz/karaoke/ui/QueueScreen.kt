@@ -51,13 +51,13 @@ fun QueueScreen(vm: KaraokeViewModel) {
                 overflow = TextOverflow.Ellipsis
             )
             if (player.status == PlayerStatus.ERROR) {
-                Text(player.errorMessage ?: uiText(vm.appLanguage, "Playback error", "May playback error"), color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
+                Text(player.errorMessage ?: uiText(vm.appLanguage, "Playback error", "May error sa playback"), color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (now == null) {
                     Button(onClick = { vm.playNextFromQueue() }, enabled = vm.queue.isNotEmpty()) {
-                        Text(uiText(vm.appLanguage, "▶ Start queue", "▶ Simulan ang queue"))
+                        Text(uiText(vm.appLanguage, "▶ Start queue", "▶ Simulan ang pila"))
                     }
                 } else {
                     Button(
@@ -75,7 +75,7 @@ fun QueueScreen(vm: KaraokeViewModel) {
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                uiText(vm.appLanguage, "Up next (${vm.queue.size})", "Next na kanta (${vm.queue.size})"),
+                uiText(vm.appLanguage, "Up next (${vm.queue.size})", "Susunod (${vm.queue.size})"),
                 color = KColors.Gold,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
@@ -90,7 +90,7 @@ fun QueueScreen(vm: KaraokeViewModel) {
 
         if (vm.queue.isEmpty()) {
             Text(
-                uiText(vm.appLanguage, "No songs in the queue. Choose one from the Library or use the floating controller.", "Walang kanta sa queue. Pumili sa Library o gamitin ang floating controller."),
+                uiText(vm.appLanguage, "The queue is empty. Choose songs from the Library or use the floating controller.", "Walang kanta sa pila. Pumili sa Library o gamitin ang floating controller."),
                 color = KColors.CreamDim,
                 style = MaterialTheme.typography.bodyMedium
             )
