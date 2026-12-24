@@ -98,7 +98,7 @@ fun LyricsScreen(song: Song, vm: KaraokeViewModel, onBack: () -> Unit) {
             if (isCurrent) {
                 TextButton(onClick = { vm.enterKaraokeMode() }) { Text("📺 Karaoke") }
             }
-            Button(onClick = { vm.enqueue(song) }) { Text("+ Queue") }
+            Button(onClick = { vm.enqueue(song) }) { Text(uiText(vm.appLanguage, "+ Add to queue", "+ Idagdag sa queue")) }
         }
         Text(
             song.title,
@@ -109,7 +109,7 @@ fun LyricsScreen(song: Song, vm: KaraokeViewModel, onBack: () -> Unit) {
         val sub = listOfNotNull(
             song.number?.let { SongNumberFormat.format(it) },
             song.artist,
-            if (song.entry != null) "mula sa zip" else null
+            if (song.entry != null) uiText(vm.appLanguage, "from ZIP", "mula sa ZIP") else null
         ).joinToString(" • ")
         if (sub.isNotEmpty()) {
             Text(sub, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
@@ -144,13 +144,13 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
     }
 
     val sourceLabel = when (lyrics.source) {
-        Lyrics.Source.LYRIC_EVENTS -> "lyric events"
-        Lyrics.Source.TEXT_EVENTS -> "text events (KAR)"
+        Lyrics.Source.LYRIC_EVENTS -> uiText(vm.appLanguage, "lyric events", "mga lyric event")
+        Lyrics.Source.TEXT_EVENTS -> uiText(vm.appLanguage, "text events (KAR)", "mga text event (KAR)")
         Lyrics.Source.NONE -> uiText(vm.appLanguage, "no lyrics", "walang lyrics")
     }
     Text(
         "${uiText(vm.appLanguage, "Duration", "Haba")} ${formatMs(lyrics.durationMs)} • ${lyrics.lines.size} ${uiText(vm.appLanguage, "lines", "linya")} • $sourceLabel • " +
-            "${ready.trackCount} track (format ${ready.format})",
+            "${ready.trackCount} ${uiText(vm.appLanguage, "tracks", "track")} (${uiText(vm.appLanguage, "format", "format") } ${ready.format})",
         color = KColors.CreamDim,
         style = MaterialTheme.typography.bodySmall
     )
@@ -167,7 +167,7 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
     if (isCurrent) {
         TextButton(onClick = { micOpen = !micOpen }) {
             Text(
-                (if (micOpen) uiText(vm.appLanguage, "🎙 Hide mic", "🎙 Itago ang mic") else "🎙 Mic echo/reverb") +
+                (if (micOpen) uiText(vm.appLanguage, "🎙 Hide mic", "🎙 Itago ang mic") else uiText(vm.appLanguage, "🎙 Mic echo/reverb", "🎙 Mic echo/reverb")) +
                     (if (vm.micEnabled) uiText(vm.appLanguage, " (on)", " (naka-on)") else "")
             )
         }
@@ -242,13 +242,13 @@ private fun PlayerControls(player: Player, syncMs: Int, language: String, onSync
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Stepper(
-                label = "Key",
+                label = uiText(vm.appLanguage, "Key", "Tono"),
                 value = (if (player.transpose > 0) "+" else "") + player.transpose,
                 onMinus = { player.changeTranspose(-1) },
                 onPlus = { player.changeTranspose(1) }
             )
             Stepper(
-                label = "Tempo",
+                label = uiText(vm.appLanguage, "Tempo", "Bilis"),
                 value = "${player.tempoPercent}%",
                 onMinus = { player.changeTempo(-5) },
                 onPlus = { player.changeTempo(5) }
