@@ -271,7 +271,7 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                 )
             }
             Text(
-                "Queue: ${vm.queue.size}",
+                uiText(vm.appLanguage, "Queue: ${vm.queue.size}", "Pila: ${vm.queue.size}"),
                 color = KColors.CreamDim,
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.padding(top = 4.dp)
