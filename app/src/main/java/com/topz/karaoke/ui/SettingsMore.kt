@@ -32,7 +32,7 @@ fun MoreSettings(vm: KaraokeViewModel) {
         options = listOf(
             LyricsOutline.NONE to uiText(vm.appLanguage, "None", "Wala"),
             LyricsOutline.THIN to uiText(vm.appLanguage, "Thin", "Manipis"),
-            LyricsOutline.MEDIUM to "Medium",
+            LyricsOutline.MEDIUM to uiText(vm.appLanguage, "Medium", "Katamtaman"),
             LyricsOutline.THICK to uiText(vm.appLanguage, "Thick", "Makapal")
         ),
         selected = vm.lyricsOutline,

@@ -60,7 +60,7 @@ fun ExtraSettings(vm: KaraokeViewModel) {
         title = uiText(vm.appLanguage, "Text size", "Laki ng letra"),
         options = listOf(
             LyricsSize.SMALL to uiText(vm.appLanguage, "Small", "Maliit"),
-            LyricsSize.MEDIUM to "Medium",
+            LyricsSize.MEDIUM to uiText(vm.appLanguage, "Medium", "Katamtaman"),
             LyricsSize.LARGE to uiText(vm.appLanguage, "Large", "Malaki"),
             LyricsSize.XLARGE to "XL"
         ),
@@ -126,7 +126,7 @@ fun ExtraSettings(vm: KaraokeViewModel) {
         title = uiText(vm.appLanguage, "Size", "Laki"),
         options = listOf(
             BubbleSize.SMALL to uiText(vm.appLanguage, "Small", "Maliit"),
-            BubbleSize.MEDIUM to "Medium",
+            BubbleSize.MEDIUM to uiText(vm.appLanguage, "Medium", "Katamtaman"),
             BubbleSize.LARGE to uiText(vm.appLanguage, "Large", "Malaki")
         ),
         selected = vm.bubbleSize,
