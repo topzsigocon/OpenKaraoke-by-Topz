@@ -121,7 +121,23 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             }
             Switch(checked = vm.videoEnabled, onCheckedChange = { vm.toggleVideo() })
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
+        Text(
+            uiText(vm.appLanguage, "Customization & Personalization", "Pagpapasadya at Personalization"),
+            color = KColors.Gold,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            uiText(
+                vm.appLanguage,
+                "Customize the karaoke display, lyrics, floating controller, audio, library, and playback. Each option works independently; existing defaults are preserved.",
+                "I-customize ang karaoke display, lyrics, floating controller, audio, library, at playback. Hiwalay ang bawat option at mananatili ang kasalukuyang defaults."
+            ),
+            color = KColors.CreamDim,
+            style = MaterialTheme.typography.bodySmall
+        )
+        Spacer(Modifier.height(12.dp))
         Text(uiText(vm.appLanguage, "Karaoke Mode", "Karaoke Mode"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Text(
             uiText(vm.appLanguage, "Default keeps the current layout. These options only change the appearance of Karaoke Mode.", "Default ang kasalukuyang layout. Itsura lang ng Karaoke Mode ang binabago ng options dito."),
