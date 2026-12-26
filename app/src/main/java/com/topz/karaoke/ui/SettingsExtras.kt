@@ -100,7 +100,7 @@ fun ExtraSettings(vm: KaraokeViewModel) {
         title = uiText(vm.appLanguage, "Performance mode", "Performance mode"),
         options = listOf(
             PerformanceMode.HIGH to uiText(vm.appLanguage, "High", "High"),
-            PerformanceMode.MEDIUM to uiText(vm.appLanguage, "Balanced", "Balanced"),
+            PerformanceMode.MEDIUM to uiText(vm.appLanguage, "Balanced", "Balanse"),
             PerformanceMode.ECONOMY to uiText(vm.appLanguage, "Economy", "Matipid")
         ),
         selected = vm.performanceMode,

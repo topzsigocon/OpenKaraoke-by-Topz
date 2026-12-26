@@ -70,7 +70,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             }
         }
         Spacer(Modifier.height(20.dp))
-        Text(uiText(vm.appLanguage, "Storage", "Storage"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text(uiText(vm.appLanguage, "Storage", "Imbakan"), color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         if (vm.hasAccess) {
             Text(uiText(vm.appLanguage, "✅ Storage access granted (including SD card)", "✅ May storage access na (kasama ang SD card)"), color = KColors.Cream)
@@ -90,7 +90,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             val (label, count) = when (kind) {
                 FileKind.SONG -> uiText(vm.appLanguage, "Songs (.mid / .kar / .zip)", "Mga kanta (.mid / .kar / .zip)") to uiText(vm.appLanguage, "${vm.songs.size} found", "${vm.songs.size} nahanap")
                 FileKind.SOUNDFONT -> uiText(vm.appLanguage, "SoundFont (.sf2)", "SoundFont (.sf2)") to uiText(vm.appLanguage, "${vm.soundFontCount} found", "${vm.soundFontCount} nahanap")
-                FileKind.VIDEO -> uiText(vm.appLanguage, "Background video", "Background video") to uiText(vm.appLanguage, "${vm.videoCount} found", "${vm.videoCount} nahanap")
+                FileKind.VIDEO -> uiText(vm.appLanguage, "Background video", "Video sa background") to uiText(vm.appLanguage, "${vm.videoCount} found", "${vm.videoCount} nahanap")
             }
             val custom = vm.folders[kind]
             FolderCard(
@@ -108,7 +108,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(uiText(vm.appLanguage, "Background video", "Background video"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text(uiText(vm.appLanguage, "Background video", "Video sa background"), color = KColors.Cream, fontWeight = FontWeight.Bold)
                 Text(
                     if (vm.videoFiles.isEmpty()) {
                         uiText(vm.appLanguage, "No videos found in the video folder.", "Walang video na nakita sa video folder.")
@@ -147,7 +147,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         )
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
-            title = uiText(vm.appLanguage, "Lyrics position", "Lyrics position"),
+            title = uiText(vm.appLanguage, "Lyrics position", "Posisyon ng lyrics"),
             options = listOf(
                 LyricsPosition.CENTER to uiText(vm.appLanguage, "Center", "Gitna"),
                 LyricsPosition.BOTTOM to uiText(vm.appLanguage, "Bottom", "Ibaba")
@@ -157,7 +157,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         )
         Spacer(Modifier.height(12.dp))
         ChoiceRow(
-            title = uiText(vm.appLanguage, "Lyrics alignment", "Lyrics alignment"),
+            title = uiText(vm.appLanguage, "Lyrics alignment", "Alignment ng lyrics"),
             options = listOf(
                 LyricsAlignment.CENTERED to uiText(vm.appLanguage, "Centered", "Nakasentro"),
                 LyricsAlignment.OPPOSING to uiText(vm.appLanguage, "Opposing", "Magkabilang panig")
