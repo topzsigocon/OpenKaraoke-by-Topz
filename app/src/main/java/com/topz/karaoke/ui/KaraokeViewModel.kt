@@ -104,6 +104,10 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var bubbleOpacityPercent by mutableStateOf(settings.getBubbleOpacityPercent())
         private set
+    var compactControllerEnabled by mutableStateOf(settings.getCompactControllerEnabled())
+        private set
+    var compactControllerOpacityPercent by mutableStateOf(settings.getCompactControllerOpacityPercent())
+        private set
     var bubbleSide by mutableStateOf(settings.getBubbleSide())
         private set
     var lyricsEncoding by mutableStateOf(settings.getLyricsEncoding())
@@ -328,6 +332,16 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     fun changeBubbleOpacity(percent: Int) {
         bubbleOpacityPercent = percent.coerceIn(30, 100)
         settings.setBubbleOpacityPercent(bubbleOpacityPercent)
+    }
+
+    fun toggleCompactController() {
+        compactControllerEnabled = !compactControllerEnabled
+        settings.setCompactControllerEnabled(compactControllerEnabled)
+    }
+
+    fun changeCompactControllerOpacity(percent: Int) {
+        compactControllerOpacityPercent = percent.coerceIn(30, 100)
+        settings.setCompactControllerOpacityPercent(compactControllerOpacityPercent)
     }
 
     fun chooseBubbleSide(value: BubbleSide) {

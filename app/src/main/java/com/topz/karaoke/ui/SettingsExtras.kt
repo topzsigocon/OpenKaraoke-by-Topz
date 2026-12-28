@@ -153,6 +153,34 @@ fun ExtraSettings(vm: KaraokeViewModel) {
     Hint(uiText(vm.appLanguage, "Drag the bubble to move it anywhere. Opacity applies when the bubble is collapsed.", "I-drag ang bubble para ilipat kahit saan. Ang opacity ay para sa saradong bubble."))
     Spacer(Modifier.height(16.dp))
 
+    // ---------- Optional compact floating controller ----------
+    SectionTitle(uiText(vm.appLanguage, "Compact floating controller", "Compact floating controller"))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                uiText(vm.appLanguage, "Use side-by-side controller layout", "Gamitin ang magkatabing controller layout"),
+                color = KColors.Cream,
+                fontWeight = FontWeight.Bold
+            )
+            Hint(uiText(vm.appLanguage, "Adds Number, Search, and Controls tabs in a wider panel. Search includes its own on-screen QWERTY keyboard.", "Nagdadagdag ng Number, Search, at Controls tabs sa mas malapad na panel. May sariling QWERTY keyboard ang Search."))
+        }
+        Switch(checked = vm.compactControllerEnabled, onCheckedChange = { vm.toggleCompactController() })
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(
+        uiText(vm.appLanguage, "Panel background opacity: ${vm.compactControllerOpacityPercent}%", "Opacity ng background ng panel: ${vm.compactControllerOpacityPercent}%"),
+        color = KColors.Cream,
+        fontWeight = FontWeight.Bold
+    )
+    Slider(
+        value = vm.compactControllerOpacityPercent.toFloat(),
+        onValueChange = { vm.changeCompactControllerOpacity(it.roundToInt()) },
+        valueRange = 30f..100f,
+        colors = sliderColors()
+    )
+    Hint(uiText(vm.appLanguage, "This affects only the expanded compact panel, not its text or the floating bubble. The setting is saved automatically.", "Ang maaapektuhan lang nito ay background ng expanded compact panel, hindi ang text o floating bubble. Awtomatikong sine-save ang setting."))
+    Spacer(Modifier.height(16.dp))
+
     // ---------- Encoding ng lyrics ----------
     SectionTitle(uiText(vm.appLanguage, "Lyrics encoding", "Encoding ng lyrics"))
     Hint(

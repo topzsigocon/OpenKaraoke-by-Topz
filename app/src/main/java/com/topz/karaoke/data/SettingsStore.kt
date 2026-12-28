@@ -140,6 +140,16 @@ class SettingsStore(context: Context) : SongPrefsStore {
         prefs.edit().putInt("bubble_opacity", v).apply()
     }
 
+    fun getCompactControllerEnabled(): Boolean = prefs.getBoolean("compact_controller_enabled", false)
+    fun setCompactControllerEnabled(v: Boolean) {
+        prefs.edit().putBoolean("compact_controller_enabled", v).apply()
+    }
+
+    fun getCompactControllerOpacityPercent(): Int = prefs.getInt("compact_controller_opacity", 90)
+    fun setCompactControllerOpacityPercent(v: Int) {
+        prefs.edit().putInt("compact_controller_opacity", v.coerceIn(30, 100)).apply()
+    }
+
     fun getBubbleSide(): BubbleSide = enumPref("bubble_side", BubbleSide.RIGHT)
     fun setBubbleSide(v: BubbleSide) = putEnum("bubble_side", v)
 
