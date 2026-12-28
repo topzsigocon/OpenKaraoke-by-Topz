@@ -108,6 +108,10 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var compactControllerOpacityPercent by mutableStateOf(settings.getCompactControllerOpacityPercent())
         private set
+    var compactControllerWidthDp by mutableStateOf(settings.getCompactControllerWidthDp())
+        private set
+    var compactControllerHeightDp by mutableStateOf(settings.getCompactControllerHeightDp())
+        private set
     var bubbleSide by mutableStateOf(settings.getBubbleSide())
         private set
     var lyricsEncoding by mutableStateOf(settings.getLyricsEncoding())
@@ -342,6 +346,20 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     fun changeCompactControllerOpacity(percent: Int) {
         compactControllerOpacityPercent = percent.coerceIn(30, 100)
         settings.setCompactControllerOpacityPercent(compactControllerOpacityPercent)
+    }
+
+    fun changeCompactControllerSize(widthDp: Int, heightDp: Int) {
+        compactControllerWidthDp = widthDp.coerceIn(280, 620)
+        compactControllerHeightDp = heightDp.coerceIn(220, 460)
+        settings.setCompactControllerWidthDp(compactControllerWidthDp)
+        settings.setCompactControllerHeightDp(compactControllerHeightDp)
+    }
+
+    fun resizeCompactControllerBy(deltaWidthDp: Int, deltaHeightDp: Int) {
+        changeCompactControllerSize(
+            compactControllerWidthDp + deltaWidthDp,
+            compactControllerHeightDp + deltaHeightDp
+        )
     }
 
     fun chooseBubbleSide(value: BubbleSide) {

@@ -2,6 +2,8 @@ package com.topz.karaoke.ui
 
 import kotlinx.coroutines.delay
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.animateFloatAsState
@@ -16,6 +18,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -301,18 +305,29 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
     var keyboardNumeric by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val haptic = LocalHapticFeedback.current
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+
+    // Keep one outer frame for every mode. The stored dimensions are clamped to
+    // the current display so a previously large panel cannot overflow a smaller screen.
+    val maxWidthDp = (configuration.screenWidthDp * 0.94f).coerceAtLeast(280f)
+    val maxHeightDp = (configuration.screenHeightDp * 0.88f).coerceAtLeast(220f)
+    val panelWidth = vm.compactControllerWidthDp.toFloat().coerceIn(280f, minOf(620f, maxWidthDp))
+    val panelHeight = vm.compactControllerHeightDp.toFloat().coerceIn(220f, minOf(460f, maxHeightDp))
 
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         color = KColors.NavySurface.copy(alpha = vm.compactControllerOpacityPercent / 100f),
         border = BorderStroke(1.5.dp, KColors.Gold.copy(alpha = 0.9f)),
-        shadowElevation = 12.dp,
-        modifier = Modifier.width(560.dp)
+        shadowElevation = 10.dp,
+        modifier = Modifier.width(panelWidth.dp).height(panelHeight.dp)
     ) {
-        Column(Modifier.padding(12.dp)) {
+        Column(Modifier.fillMaxSize().padding(9.dp)) {
+            // The header is the only move handle. Resizing is handled separately at the corner.
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .height(32.dp)
                     .pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
@@ -325,90 +340,171 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                     "☰  ${uiText(vm.appLanguage, "Compact Controller (drag)", "Compact Controller (hilahin)")}",
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f).padding(vertical = 6.dp)
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onClose) { Text("✕") }
+                TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
+                    Text("✕", color = KColors.Gold)
+                }
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ModeChip(uiText(vm.appLanguage, "Number", "Numero"), mode == 0, Modifier.weight(1f)) { mode = 0 }
-                        ModeChip(uiText(vm.appLanguage, "Search", "Hanapin"), mode == 1, Modifier.weight(1f)) { mode = 1 }
-                        ModeChip(uiText(vm.appLanguage, "Controls", "Kontrol"), mode == 2, Modifier.weight(1f)) { mode = 2 }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    when (mode) {
-                        0 -> {
-                            val match = digits.toIntOrNull()?.let { vm.findByNumber(it) }
-                            Text(
-                                if (digits.isEmpty()) "- - -" else digits,
-                                color = KColors.Gold,
-                                fontSize = 32.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Text(
-                                when {
-                                    digits.isEmpty() -> uiText(vm.appLanguage, "Enter a song number", "I-type ang numero ng kanta")
-                                    match != null -> match.title + (match.artist?.let { " — $it" } ?: "")
-                                    else -> uiText(vm.appLanguage, "No song found with number $digits", "Walang kantang may numerong $digits")
-                                },
-                                color = if (match != null) KColors.Cream else KColors.CreamDim,
-                                style = MaterialTheme.typography.bodySmall,
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.fillMaxWidth().height(52.dp)
-                            )
-                        }
-                        1 -> {
-                            OutlinedTextField(
-                                value = query,
-                                onValueChange = { query = it },
-                                readOnly = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                placeholder = { Text(uiText(vm.appLanguage, "Title, artist, or number", "Pamagat, artist, o numero")) },
-                                colors = fieldColors()
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            val results = remember(vm.songs, query) {
-                                if (query.isBlank()) emptyList() else vm.search(query, 30)
+            Row(
+                Modifier.fillMaxWidth().height(34.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                ModeChip(uiText(vm.appLanguage, "Number", "Numero"), mode == 0, Modifier.weight(1f)) { mode = 0 }
+                ModeChip(uiText(vm.appLanguage, "Search", "Hanapin"), mode == 1, Modifier.weight(1f)) { mode = 1 }
+                ModeChip(uiText(vm.appLanguage, "Controls", "Kontrol"), mode == 2, Modifier.weight(1f)) { mode = 2 }
+            }
+
+            // Fixed content viewport: switching modes never changes the panel's outer size.
+            Box(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp, bottom = 3.dp)) {
+                when (mode) {
+                    0 -> {
+                        val match = digits.toIntOrNull()?.let { vm.findByNumber(it) }
+                        Row(
+                            Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                Modifier.weight(0.9f).fillMaxHeight(),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    if (digits.isEmpty()) "---" else digits,
+                                    color = KColors.Gold,
+                                    fontSize = 29.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Monospace,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    when {
+                                        digits.isEmpty() -> uiText(vm.appLanguage, "Enter a song number", "I-type ang numero ng kanta")
+                                        match != null -> match.title + (match.artist?.let { " — $it" } ?: "")
+                                        else -> uiText(vm.appLanguage, "No song found", "Walang kantang nakita")
+                                    },
+                                    color = if (match != null) KColors.Cream else KColors.CreamDim,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
-                            LazyColumn(Modifier.fillMaxWidth().height(214.dp)) {
-                                items(results, key = { it.key }) { song ->
-                                    Row(
-                                        Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text(song.title, color = KColors.Cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            Text(
-                                                listOfNotNull(song.number?.let { SongNumberFormat.format(it) }, song.artist).joinToString(" • "),
-                                                color = KColors.CreamDim,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                            Column(
+                                Modifier.weight(1.15f).fillMaxHeight(),
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("⌫", "0", "OK"))
+                                for (row in rows) {
+                                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        for (key in row) {
+                                            CompactKey(key, Modifier.weight(1f).fillMaxHeight(), accent = key == "OK") {
+                                                if (vm.keypadHaptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                when (key) {
+                                                    "⌫" -> { digits = digits.dropLast(1); message = null }
+                                                    "OK" -> {
+                                                        if (match != null) {
+                                                            vm.enqueue(match)
+                                                            message = uiText(vm.appLanguage, "Added: ${match.title}", "Naidagdag: ${match.title}")
+                                                            digits = ""
+                                                        } else message = uiText(vm.appLanguage, "No song found with that number", "Walang kantang may ganyang numero")
+                                                    }
+                                                    else -> {
+                                                        if (digits.length < 6) digits += key
+                                                        message = null
+                                                        val autoDigits = vm.keypadAutoDigits
+                                                        if (autoDigits > 0 && digits.length == autoDigits) {
+                                                            val found = digits.toIntOrNull()?.let { vm.findByNumber(it) }
+                                                            if (found != null) {
+                                                                vm.enqueue(found)
+                                                                message = uiText(vm.appLanguage, "Added: ${found.title}", "Naidagdag: ${found.title}")
+                                                                digits = ""
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
                                         }
-                                        TextButton(onClick = {
-                                            vm.enqueue(song)
-                                            message = uiText(vm.appLanguage, "Added: ${song.title}", "Naidagdag: ${song.title}")
-                                        }) { Text("+") }
                                     }
                                 }
                             }
                         }
-                        else -> {
-                            val player = vm.player
+                    }
+                    1 -> {
+                        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Column(Modifier.weight(1f).fillMaxHeight()) {
+                                OutlinedTextField(
+                                    value = query,
+                                    onValueChange = { query = it },
+                                    readOnly = true,
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                                    singleLine = true,
+                                    placeholder = { Text(uiText(vm.appLanguage, "Title, artist, or number", "Pamagat, artist, o numero"), fontSize = 11.sp) },
+                                    colors = fieldColors()
+                                )
+                                val results = remember(vm.songs, query) {
+                                    if (query.isBlank()) emptyList() else vm.search(query, 30)
+                                }
+                                LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+                                    items(results, key = { it.key }) { song ->
+                                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(song.title, color = KColors.Cream, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                Text(
+                                                    listOfNotNull(song.number?.let { SongNumberFormat.format(it) }, song.artist).joinToString(" • "),
+                                                    color = KColors.CreamDim,
+                                                    fontSize = 9.sp,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                            TextButton(onClick = {
+                                                vm.enqueue(song)
+                                                message = uiText(vm.appLanguage, "Added: ${song.title}", "Naidagdag: ${song.title}")
+                                            }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) { Text("+", color = KColors.Gold) }
+                                        }
+                                    }
+                                }
+                            }
+                            Column(Modifier.weight(1.05f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                val keyboardRows = if (keyboardNumeric) listOf("1234567890", "@#\$%&-+()", "*/:;!?., ") else listOf("QWERTYUIOP", "ASDFGHJKL ", "ZXCVBNM   ")
+                                for (row in keyboardRows) {
+                                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        for (key in row) {
+                                            if (key != ' ') CompactKey(key.toString(), Modifier.weight(1f).fillMaxHeight()) { query += key }
+                                            else Spacer(Modifier.weight(1f).fillMaxHeight())
+                                        }
+                                    }
+                                }
+                                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    CompactKey("⌫", Modifier.weight(1f).fillMaxHeight()) { query = query.dropLast(1) }
+                                    CompactKey("SP", Modifier.weight(1.2f).fillMaxHeight()) { query += " " }
+                                    CompactKey("CLR", Modifier.weight(1.2f).fillMaxHeight()) { query = "" }
+                                }
+                                Row(Modifier.fillMaxWidth().weight(0.85f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    CompactKey(if (keyboardNumeric) "ABC" else "123", Modifier.weight(1f).fillMaxHeight()) { keyboardNumeric = !keyboardNumeric }
+                                    CompactKey("↵", Modifier.weight(1f).fillMaxHeight(), accent = true) { }
+                                }
+                            }
+                        }
+                    }
+                    else -> {
+                        val player = vm.player
+                        Column(
+                            Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                             Text(
                                 player.song?.title ?: uiText(vm.appLanguage, "Nothing playing", "Walang tumutugtog"),
                                 color = KColors.Cream,
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 2,
+                                fontSize = 14.sp,
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
@@ -422,7 +518,13 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                                 color = KColors.CreamDim,
                                 style = MaterialTheme.typography.bodySmall
                             )
-                            Spacer(Modifier.height(14.dp))
+                            Spacer(Modifier.height(8.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                KeyButton(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶", true, Modifier.weight(1f)) { player.togglePlayPause() }
+                                KeyButton("⏭", false, Modifier.weight(1f)) { vm.skip() }
+                                KeyButton("⏹", false, Modifier.weight(1f)) { player.stop() }
+                            }
+                            Spacer(Modifier.height(6.dp))
                             ModeChip(
                                 if (vm.karaokeMode) uiText(vm.appLanguage, "Show UI", "Ipakita ang UI") else uiText(vm.appLanguage, "Hide UI (Karaoke Mode)", "Itago ang UI (Karaoke Mode)"),
                                 false,
@@ -431,112 +533,44 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                         }
                     }
                 }
+            }
 
-                Column(Modifier.width(270.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    when (mode) {
-                        0 -> {
-                            val rows = listOf(
-                                listOf("1", "2", "3"),
-                                listOf("4", "5", "6"),
-                                listOf("7", "8", "9"),
-                                listOf("⌫", "0", "OK")
-                            )
-                            Spacer(Modifier.height(38.dp))
-                            for (row in rows) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    for (key in row) {
-                                        KeyButton(key, accent = key == "OK", modifier = Modifier.weight(1f)) {
-                                            if (vm.keypadHaptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            when (key) {
-                                                "⌫" -> digits = digits.dropLast(1)
-                                                "OK" -> {
-                                                    val found = digits.toIntOrNull()?.let { vm.findByNumber(it) }
-                                                    if (found != null) {
-                                                        vm.enqueue(found)
-                                                        message = uiText(vm.appLanguage, "Added: ${found.title}", "Naidagdag: ${found.title}")
-                                                        digits = ""
-                                                    } else {
-                                                        message = uiText(vm.appLanguage, "No song found with that number", "Walang kantang may ganyang numero")
-                                                    }
-                                                }
-                                                else -> {
-                                                    if (digits.length < 6) digits += key
-                                                    val autoDigits = vm.keypadAutoDigits
-                                                    if (autoDigits > 0 && digits.length == autoDigits) {
-                                                        val found = digits.toIntOrNull()?.let { vm.findByNumber(it) }
-                                                        if (found != null) {
-                                                            vm.enqueue(found)
-                                                            message = uiText(vm.appLanguage, "Added: ${found.title}", "Naidagdag: ${found.title}")
-                                                            digits = ""
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+            // Stable footer height across modes prevents any vertical jump.
+            Row(Modifier.fillMaxWidth().height(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    message ?: "",
+                    color = KColors.Gold,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    uiText(vm.appLanguage, "Queue: ${vm.queue.size}", "Pila: ${vm.queue.size}"),
+                    color = KColors.CreamDim,
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
+            Row(Modifier.fillMaxWidth().height(22.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(22.dp)
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, drag ->
+                                change.consume()
+                                val dx = with(density) { drag.x.toDp().value.roundToInt() }
+                                val dy = with(density) { drag.y.toDp().value.roundToInt() }
+                                vm.changeCompactControllerSize(
+                                    (vm.compactControllerWidthDp + dx).coerceIn(280, minOf(620, maxWidthDp.toInt())),
+                                    (vm.compactControllerHeightDp + dy).coerceIn(220, minOf(460, maxHeightDp.toInt()))
+                                )
                             }
-                        }
-                        1 -> {
-                            val keyboardRows = if (keyboardNumeric) {
-                                listOf("1234567890", "@#\$%&-+()".padEnd(10, ' '), "*/:;!?.,")
-                            } else {
-                                listOf("QWERTYUIOP", "ASDFGHJKL ", "ZXCVBNM   ")
-                            }
-                            Spacer(Modifier.height(2.dp))
-                            for (row in keyboardRows) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    for (key in row) {
-                                        if (key != ' ') {
-                                            CompactKey(key.toString(), Modifier.weight(1f)) { query += key }
-                                        } else {
-                                            Spacer(Modifier.weight(1f).height(40.dp))
-                                        }
-                                    }
-                                }
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                CompactKey("⌫", Modifier.weight(1f)) { query = query.dropLast(1) }
-                                CompactKey("SPACE", Modifier.weight(2f)) { query += " " }
-                                CompactKey("CLEAR", Modifier.weight(2f)) { query = "" }
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                CompactKey(if (keyboardNumeric) "ABC" else "123", Modifier.weight(1f)) { keyboardNumeric = !keyboardNumeric }
-                                CompactKey("↵", Modifier.weight(1f), accent = true) { /* results update as you type */ }
-                            }
-                        }
-                        else -> {
-                            val player = vm.player
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                KeyButton(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶", true, Modifier.weight(1f)) {
-                                    player.togglePlayPause()
-                                }
-                                KeyButton("⏭", false, Modifier.weight(1f)) { vm.skip() }
-                                KeyButton("⏹", false, Modifier.weight(1f)) { player.stop() }
-                            }
-                            Text(
-                                uiText(vm.appLanguage, "Playback controls", "Playback controls"),
-                                color = KColors.CreamDim,
-                                style = MaterialTheme.typography.bodySmall,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("◢", color = KColors.Gold, fontSize = 18.sp)
                 }
             }
-
-            val msg = message
-            if (msg != null) {
-                Spacer(Modifier.height(6.dp))
-                Text(msg, color = KColors.Gold, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            Text(
-                uiText(vm.appLanguage, "Queue: ${vm.queue.size}", "Pila: ${vm.queue.size}"),
-                color = KColors.CreamDim,
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(top = 4.dp)
-            )
         }
     }
 }
@@ -545,7 +579,6 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
 private fun CompactKey(label: String, modifier: Modifier, accent: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier
-            .height(40.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(if (accent) KColors.Gold else KColors.NavyLight)
             .clickable(onClick = onClick),

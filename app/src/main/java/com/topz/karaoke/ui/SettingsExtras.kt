@@ -178,7 +178,7 @@ fun ExtraSettings(vm: KaraokeViewModel) {
         valueRange = 30f..100f,
         colors = sliderColors()
     )
-    Hint(uiText(vm.appLanguage, "This affects only the expanded compact panel, not its text or the floating bubble. The setting is saved automatically.", "Ang maaapektuhan lang nito ay background ng expanded compact panel, hindi ang text o floating bubble. Awtomatikong sine-save ang setting."))
+    Hint(uiText(vm.appLanguage, "This affects only the expanded compact panel. Drag its header to move it and pull the bottom-right corner to resize it; the size is saved automatically.", "Ang maaapektuhan lang nito ay background ng expanded compact panel. I-drag ang header para ilipat at hilahin ang kanang-ibabang sulok para baguhin ang laki; awtomatikong sine-save ang sukat."))
     Spacer(Modifier.height(16.dp))
 
     // ---------- Encoding ng lyrics ----------

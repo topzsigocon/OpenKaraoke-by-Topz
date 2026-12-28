@@ -150,6 +150,16 @@ class SettingsStore(context: Context) : SongPrefsStore {
         prefs.edit().putInt("compact_controller_opacity", v.coerceIn(30, 100)).apply()
     }
 
+    fun getCompactControllerWidthDp(): Int = prefs.getInt("compact_controller_width_dp", 460)
+    fun setCompactControllerWidthDp(v: Int) {
+        prefs.edit().putInt("compact_controller_width_dp", v.coerceIn(280, 620)).apply()
+    }
+
+    fun getCompactControllerHeightDp(): Int = prefs.getInt("compact_controller_height_dp", 280)
+    fun setCompactControllerHeightDp(v: Int) {
+        prefs.edit().putInt("compact_controller_height_dp", v.coerceIn(220, 460)).apply()
+    }
+
     fun getBubbleSide(): BubbleSide = enumPref("bubble_side", BubbleSide.RIGHT)
     fun setBubbleSide(v: BubbleSide) = putEnum("bubble_side", v)
 
