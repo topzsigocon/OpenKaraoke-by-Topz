@@ -406,8 +406,15 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                                 verticalArrangement = Arrangement.Center
                             ) {
                                 val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("⌫", "0", "OK"))
-                                for (row in rows) {
-                                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Column(
+                                    Modifier.fillMaxWidth().weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    for (row in rows) {
+                                        Row(
+                                            Modifier.fillMaxWidth().weight(1f),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
                                         for (key in row) {
                                             CompactKey(key, Modifier.weight(1f).fillMaxHeight(), accent = key == "OK") {
                                                 if (vm.keypadHaptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -435,6 +442,7 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                                                     }
                                                 }
                                             }
+                                        }
                                         }
                                     }
                                 }
