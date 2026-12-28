@@ -324,23 +324,30 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
     ) {
         Column(Modifier.fillMaxSize().padding(9.dp)) {
             // The header is the only move handle. Resizing is handled separately at the corner.
+            // Keep the title readable over moving lyrics/video even when the panel
+            // transparency is reduced. This strip remains inside the same outer panel.
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(32.dp)
+                    .height(34.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(KColors.NavySurface.copy(alpha = 0.97f))
                     .pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
                             onDrag(drag)
                         }
-                    },
+                    }
+                    .padding(horizontal = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "☰  ${uiText(vm.appLanguage, "Compact Controller (drag)", "Compact Controller (hilahin)")}",
+                    "☰  ${uiText(vm.appLanguage, "Compact Controller", "Compact Controller")}",
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
@@ -470,24 +477,41 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                                     }
                                 }
                             }
-                            Column(Modifier.weight(1.05f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                val keyboardRows = if (keyboardNumeric) listOf("1234567890", "@#\$%&-+()", "*/:;!?., ") else listOf("QWERTYUIOP", "ASDFGHJKL ", "ZXCVBNM   ")
-                                for (row in keyboardRows) {
-                                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Column(
+                                Modifier.weight(1.05f).fillMaxHeight(),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                // Three character rows plus one utility row keep keys
+                                // taller and easier to tap in the fixed-size panel.
+                                val keyboardRows = if (keyboardNumeric) {
+                                    listOf("1234567890", "@#\$%&-+()", "*/:;!?.,'")
+                                } else {
+                                    listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
+                                }
+                                for ((rowIndex, row) in keyboardRows.withIndex()) {
+                                    Row(
+                                        Modifier.fillMaxWidth().weight(1f),
+                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
                                         for (key in row) {
-                                            if (key != ' ') CompactKey(key.toString(), Modifier.weight(1f).fillMaxHeight()) { query += key }
-                                            else Spacer(Modifier.weight(1f).fillMaxHeight())
+                                            CompactKey(
+                                                key.toString(),
+                                                Modifier.weight(1f).fillMaxHeight()
+                                            ) { query += key }
                                         }
                                     }
                                 }
-                                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    CompactKey("⌫", Modifier.weight(1f).fillMaxHeight()) { query = query.dropLast(1) }
-                                    CompactKey("SP", Modifier.weight(1.2f).fillMaxHeight()) { query += " " }
-                                    CompactKey("CLR", Modifier.weight(1.2f).fillMaxHeight()) { query = "" }
-                                }
-                                Row(Modifier.fillMaxWidth().weight(0.85f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    CompactKey(if (keyboardNumeric) "ABC" else "123", Modifier.weight(1f).fillMaxHeight()) { keyboardNumeric = !keyboardNumeric }
-                                    CompactKey("↵", Modifier.weight(1f).fillMaxHeight(), accent = true) { }
+                                Row(
+                                    Modifier.fillMaxWidth().weight(1.05f),
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    CompactKey(if (keyboardNumeric) "ABC" else "123", Modifier.weight(0.9f).fillMaxHeight()) {
+                                        keyboardNumeric = !keyboardNumeric
+                                    }
+                                    CompactKey("⌫", Modifier.weight(0.8f).fillMaxHeight()) { query = query.dropLast(1) }
+                                    CompactKey("SPACE", Modifier.weight(1.35f).fillMaxHeight()) { query += " " }
+                                    CompactKey("CLR", Modifier.weight(0.9f).fillMaxHeight()) { query = "" }
+                                    CompactKey("↵", Modifier.weight(0.8f).fillMaxHeight(), accent = true) { }
                                 }
                             }
                         }
@@ -587,7 +611,7 @@ private fun CompactKey(label: String, modifier: Modifier, accent: Boolean = fals
         Text(
             label,
             color = if (accent) KColors.Navy else KColors.Cream,
-            fontSize = if (label.length > 1) 11.sp else 15.sp,
+            fontSize = when { label == "SPACE" -> 9.sp; label.length > 1 -> 11.sp; else -> 15.sp },
             fontWeight = FontWeight.Bold
         )
     }
