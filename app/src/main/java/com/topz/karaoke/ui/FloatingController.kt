@@ -75,10 +75,20 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
         )
     }
 
-    // Keep the shared bubble/panel position inside the current display. Coordinates
-    // are persisted in dp, so density changes and app recreation do not reset the position.
-    val positionWidthDp = if (vm.compactControllerEnabled) vm.compactControllerWidthDp.toFloat() else 272f
-    val positionHeightDp = if (vm.compactControllerEnabled) vm.compactControllerHeightDp.toFloat() else 360f
+    // The closed bubble must be free to move across almost the entire display.
+    // Only constrain by the expanded panel dimensions while the panel is visible;
+    // using panel dimensions for the tiny bubble severely restricted its drag range.
+    // Coordinates remain shared and persisted in dp for reliable restoration.
+    val positionWidthDp = if (expanded) {
+        if (vm.compactControllerEnabled) vm.compactControllerWidthDp.toFloat() else 272f
+    } else {
+        vm.bubbleSize.dpSize().value
+    }
+    val positionHeightDp = if (expanded) {
+        if (vm.compactControllerEnabled) vm.compactControllerHeightDp.toFloat() else 360f
+    } else {
+        vm.bubbleSize.dpSize().value
+    }
     fun clampControllerOffset(candidate: Offset): Offset {
         val maxXDp = (configuration.screenWidthDp.toFloat() - positionWidthDp).coerceAtLeast(0f)
         val maxYDp = (configuration.screenHeightDp.toFloat() - positionHeightDp).coerceAtLeast(0f)
@@ -95,7 +105,7 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
         )
     }
 
-    LaunchedEffect(configuration.screenWidthDp, configuration.screenHeightDp, density, positionWidthDp, positionHeightDp) {
+    LaunchedEffect(expanded, configuration.screenWidthDp, configuration.screenHeightDp, density, positionWidthDp, positionHeightDp) {
         val clamped = clampControllerOffset(offset)
         if (clamped != offset) {
             offset = clamped
@@ -129,7 +139,7 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
                     .alpha(bubbleAlpha)
                     .clip(CircleShape)
                     .background(KColors.Gold)
-                    .pointerInput(Unit) {
+                    .pointerInput(expanded, configuration.screenWidthDp, configuration.screenHeightDp) {
                         detectDragGestures { change, drag ->
                             change.consume()
                             moveControllerBy(drag)
