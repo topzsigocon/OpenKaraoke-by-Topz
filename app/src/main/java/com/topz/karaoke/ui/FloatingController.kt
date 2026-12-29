@@ -64,7 +64,47 @@ import kotlin.math.roundToInt
 @Composable
 fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
     var expanded by remember { mutableStateOf(false) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    val density = LocalDensity.current
+    val configuration = LocalConfiguration.current
+    var offset by remember(vm, density) {
+        mutableStateOf(
+            Offset(
+                with(density) { vm.floatingControllerXdp.dp.toPx() },
+                with(density) { vm.floatingControllerYdp.dp.toPx() }
+            )
+        )
+    }
+
+    // Keep the shared bubble/panel position inside the current display. Coordinates
+    // are persisted in dp, so density changes and app recreation do not reset the position.
+    val positionWidthDp = if (vm.compactControllerEnabled) vm.compactControllerWidthDp.toFloat() else 272f
+    val positionHeightDp = if (vm.compactControllerEnabled) vm.compactControllerHeightDp.toFloat() else 360f
+    fun clampControllerOffset(candidate: Offset): Offset {
+        val maxXDp = (configuration.screenWidthDp.toFloat() - positionWidthDp).coerceAtLeast(0f)
+        val maxYDp = (configuration.screenHeightDp.toFloat() - positionHeightDp).coerceAtLeast(0f)
+        val maxX = with(density) { maxXDp.dp.toPx() }
+        val maxY = with(density) { maxYDp.dp.toPx() }
+        return Offset(candidate.x.coerceIn(0f, maxX), candidate.y.coerceIn(0f, maxY))
+    }
+    fun moveControllerBy(delta: Offset) {
+        val next = clampControllerOffset(offset + delta)
+        offset = next
+        vm.saveFloatingControllerPosition(
+            with(density) { next.x.toDp().value },
+            with(density) { next.y.toDp().value }
+        )
+    }
+
+    LaunchedEffect(configuration.screenWidthDp, configuration.screenHeightDp, density, positionWidthDp, positionHeightDp) {
+        val clamped = clampControllerOffset(offset)
+        if (clamped != offset) {
+            offset = clamped
+            vm.saveFloatingControllerPosition(
+                with(density) { clamped.x.toDp().value },
+                with(density) { clamped.y.toDp().value }
+            )
+        }
+    }
 
     // Kusang pagdilim ng saradong bubble kapag walang gumagalaw (tappable pa rin)
     var idle by remember { mutableStateOf(false) }
@@ -92,7 +132,7 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
                     .pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
-                            offset = offset + drag
+                            moveControllerBy(drag)
                         }
                     }
                     .clickable { expanded = true },
@@ -104,13 +144,13 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
             if (vm.compactControllerEnabled) {
                 CompactControllerPanel(
                     vm = vm,
-                    onDrag = { offset = offset + it },
+                    onDrag = { moveControllerBy(it) },
                     onClose = { expanded = false }
                 )
             } else {
                 ControllerPanel(
                     vm = vm,
-                    onDrag = { offset = offset + it },
+                    onDrag = { moveControllerBy(it) },
                     onClose = { expanded = false }
                 )
             }

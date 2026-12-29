@@ -160,6 +160,17 @@ class SettingsStore(context: Context) : SongPrefsStore {
         prefs.edit().putInt("compact_controller_height_dp", v.coerceIn(220, 460)).apply()
     }
 
+    /** Last floating-controller top-left position, stored in dp for density-safe restoration. */
+    fun getFloatingControllerXdp(): Float = prefs.getFloat("floating_controller_x_dp", 0f)
+    fun setFloatingControllerXdp(v: Float) {
+        prefs.edit().putFloat("floating_controller_x_dp", v.coerceAtLeast(0f)).apply()
+    }
+
+    fun getFloatingControllerYdp(): Float = prefs.getFloat("floating_controller_y_dp", 0f)
+    fun setFloatingControllerYdp(v: Float) {
+        prefs.edit().putFloat("floating_controller_y_dp", v.coerceAtLeast(0f)).apply()
+    }
+
     fun getBubbleSide(): BubbleSide = enumPref("bubble_side", BubbleSide.RIGHT)
     fun setBubbleSide(v: BubbleSide) = putEnum("bubble_side", v)
 

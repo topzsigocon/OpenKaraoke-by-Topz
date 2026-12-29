@@ -112,6 +112,10 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var compactControllerHeightDp by mutableStateOf(settings.getCompactControllerHeightDp())
         private set
+    var floatingControllerXdp by mutableStateOf(settings.getFloatingControllerXdp())
+        private set
+    var floatingControllerYdp by mutableStateOf(settings.getFloatingControllerYdp())
+        private set
     var bubbleSide by mutableStateOf(settings.getBubbleSide())
         private set
     var lyricsEncoding by mutableStateOf(settings.getLyricsEncoding())
@@ -360,6 +364,14 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
             compactControllerWidthDp + deltaWidthDp,
             compactControllerHeightDp + deltaHeightDp
         )
+    }
+
+    /** Persist the shared bubble/panel position in dp so it survives screen changes and app restarts. */
+    fun saveFloatingControllerPosition(xDp: Float, yDp: Float) {
+        floatingControllerXdp = xDp.coerceAtLeast(0f)
+        floatingControllerYdp = yDp.coerceAtLeast(0f)
+        settings.setFloatingControllerXdp(floatingControllerXdp)
+        settings.setFloatingControllerYdp(floatingControllerYdp)
     }
 
     fun chooseBubbleSide(value: BubbleSide) {
