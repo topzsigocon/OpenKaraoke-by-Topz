@@ -402,13 +402,15 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                                 )
                             }
                             Column(
-                                Modifier.weight(1.15f).fillMaxHeight(),
-                                verticalArrangement = Arrangement.Center
+                                Modifier.weight(1.15f).fillMaxHeight()
                             ) {
                                 val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("⌫", "0", "OK"))
+                                // Let the keypad occupy the complete available content height.
+                                // Weighted rows distribute the space evenly instead of clustering
+                                // near the top and leaving an unused strip below the last row.
                                 Column(
-                                    Modifier.fillMaxWidth().weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    Modifier.fillMaxSize(),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     for (row in rows) {
                                         Row(
