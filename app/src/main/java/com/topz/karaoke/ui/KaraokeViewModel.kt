@@ -377,6 +377,11 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     fun chooseBubbleSide(value: BubbleSide) {
         bubbleSide = value
         settings.setBubbleSide(value)
+        // Ibalik sa sulok ng napiling side.
+        floatingControllerXdp = -1f
+        floatingControllerYdp = -1f
+        settings.setFloatingControllerXdp(-1f)
+        settings.setFloatingControllerYdp(-1f)
     }
 
     fun chooseLyricsEncoding(name: String) {

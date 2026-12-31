@@ -46,14 +46,17 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.topz.karaoke.audio.PlayerStatus
+import com.topz.karaoke.data.BubbleSide
 import kotlin.math.roundToInt
 
 /**
@@ -65,60 +68,37 @@ import kotlin.math.roundToInt
 fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
     var expanded by remember { mutableStateOf(false) }
     val density = LocalDensity.current
-    val configuration = LocalConfiguration.current
-    var offset by remember(vm, density) {
-        mutableStateOf(
-            Offset(
-                with(density) { vm.floatingControllerXdp.dp.toPx() },
-                with(density) { vm.floatingControllerYdp.dp.toPx() }
-            )
-        )
-    }
+    // Sukat ng puwedeng galawan at ng bubble/panel mismo (px), sinusukat sa halip na hinuhulaan.
+    var areaSize by remember { mutableStateOf(IntSize.Zero) }
+    var contentSize by remember { mutableStateOf(IntSize.Zero) }
 
-    // The closed bubble must be free to move across almost the entire display.
-    // Only constrain by the expanded panel dimensions while the panel is visible;
-    // using panel dimensions for the tiny bubble severely restricted its drag range.
-    // Coordinates remain shared and persisted in dp for reliable restoration.
-    val positionWidthDp = if (expanded) {
-        if (vm.compactControllerEnabled) vm.compactControllerWidthDp.toFloat() else 272f
-    } else {
-        vm.bubbleSize.dpSize().value
-    }
-    val positionHeightDp = if (expanded) {
-        if (vm.compactControllerEnabled) vm.compactControllerHeightDp.toFloat() else 360f
-    } else {
-        vm.bubbleSize.dpSize().value
-    }
-    fun clampControllerOffset(candidate: Offset): Offset {
-        val maxXDp = (configuration.screenWidthDp.toFloat() - positionWidthDp).coerceAtLeast(0f)
-        val maxYDp = (configuration.screenHeightDp.toFloat() - positionHeightDp).coerceAtLeast(0f)
-        val maxX = with(density) { maxXDp.dp.toPx() }
-        val maxY = with(density) { maxYDp.dp.toPx() }
-        return Offset(candidate.x.coerceIn(0f, maxX), candidate.y.coerceIn(0f, maxY))
+    // Posisyon mula sa kaliwang-itaas. Negatibo ang naka-save = hindi pa nahihila,
+    // kaya sa ibabang sulok ayon sa napiling side. Ang clamp ay para sa display lang,
+    // para hindi mabago ang naka-save kapag lumiit ang area (hal. lumabas ang keyboard).
+    fun position(): Offset {
+        val maxX = (areaSize.width - contentSize.width).coerceAtLeast(0).toFloat()
+        val maxY = (areaSize.height - contentSize.height).coerceAtLeast(0).toFloat()
+        val savedX = vm.floatingControllerXdp
+        val savedY = vm.floatingControllerYdp
+        val x = if (savedX < 0f) {
+            if (vm.bubbleSide == BubbleSide.LEFT) 0f else maxX
+        } else with(density) { savedX.dp.toPx() }
+        val y = if (savedY < 0f) maxY else with(density) { savedY.dp.toPx() }
+        return Offset(x.coerceIn(0f, maxX), y.coerceIn(0f, maxY))
     }
     fun moveControllerBy(delta: Offset) {
-        val next = clampControllerOffset(offset + delta)
-        offset = next
+        val next = position() + delta
+        val maxX = (areaSize.width - contentSize.width).coerceAtLeast(0).toFloat()
+        val maxY = (areaSize.height - contentSize.height).coerceAtLeast(0).toFloat()
         vm.saveFloatingControllerPosition(
-            with(density) { next.x.toDp().value },
-            with(density) { next.y.toDp().value }
+            with(density) { next.x.coerceIn(0f, maxX).toDp().value },
+            with(density) { next.y.coerceIn(0f, maxY).toDp().value }
         )
-    }
-
-    LaunchedEffect(expanded, configuration.screenWidthDp, configuration.screenHeightDp, density, positionWidthDp, positionHeightDp) {
-        val clamped = clampControllerOffset(offset)
-        if (clamped != offset) {
-            offset = clamped
-            vm.saveFloatingControllerPosition(
-                with(density) { clamped.x.toDp().value },
-                with(density) { clamped.y.toDp().value }
-            )
-        }
     }
 
     // Kusang pagdilim ng saradong bubble kapag walang gumagalaw (tappable pa rin)
     var idle by remember { mutableStateOf(false) }
-    LaunchedEffect(expanded, offset, vm.bubbleFadeSeconds) {
+    LaunchedEffect(expanded, position(), vm.bubbleFadeSeconds) {
         idle = false
         if (!expanded && vm.bubbleFadeSeconds > 0) {
             delay(vm.bubbleFadeSeconds * 1000L)
@@ -131,38 +111,49 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
         label = "bubbleAlpha"
     )
 
-    Box(modifier.offset { IntOffset(offset.x.roundToInt(), offset.y.roundToInt()) }) {
-        if (!expanded) {
-            Box(
-                Modifier
-                    .size(vm.bubbleSize.dpSize())
-                    .alpha(bubbleAlpha)
-                    .clip(CircleShape)
-                    .background(KColors.Gold)
-                    .pointerInput(expanded, configuration.screenWidthDp, configuration.screenHeightDp) {
-                        detectDragGestures { change, drag ->
-                            change.consume()
-                            moveControllerBy(drag)
+    // Buong area ang lalagyan para kaliwang-itaas ang (0, 0).
+    Box(modifier.fillMaxSize().onSizeChanged { areaSize = it }) {
+        Box(
+            Modifier
+                .align(Alignment.TopStart)
+                .offset {
+                    val p = position()
+                    IntOffset(p.x.roundToInt(), p.y.roundToInt())
+                }
+                .onSizeChanged { contentSize = it }
+        ) {
+            if (!expanded) {
+                Box(
+                    Modifier
+                        .size(vm.bubbleSize.dpSize())
+                        .alpha(bubbleAlpha)
+                        .clip(CircleShape)
+                        .background(KColors.Gold)
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, drag ->
+                                change.consume()
+                                moveControllerBy(drag)
+                            }
                         }
-                    }
-                    .clickable { expanded = true },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("123", color = KColors.Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            }
-        } else {
-            if (vm.compactControllerEnabled) {
-                CompactControllerPanel(
-                    vm = vm,
-                    onDrag = { moveControllerBy(it) },
-                    onClose = { expanded = false }
-                )
+                        .clickable { expanded = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("123", color = KColors.Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                }
             } else {
-                ControllerPanel(
-                    vm = vm,
-                    onDrag = { moveControllerBy(it) },
-                    onClose = { expanded = false }
-                )
+                if (vm.compactControllerEnabled) {
+                    CompactControllerPanel(
+                        vm = vm,
+                        onDrag = { moveControllerBy(it) },
+                        onClose = { expanded = false }
+                    )
+                } else {
+                    ControllerPanel(
+                        vm = vm,
+                        onDrag = { moveControllerBy(it) },
+                        onClose = { expanded = false }
+                    )
+                }
             }
         }
     }
