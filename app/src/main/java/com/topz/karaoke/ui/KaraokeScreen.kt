@@ -168,21 +168,23 @@ internal fun KaraokeLyrics(
         if (layout == KaraokeLayout.TWO_LINE) {
             // Dalawang linya ang nakikita; nagpapalitan ang itaas at ibaba habang tumutugtog.
             val plan = KaraokeLines.twoLine(current, lyrics.lines.size)
+            // Relatibo sa default (60%), kaya magkasinlaki ang dalawang linya hangga't hindi ginagalaw.
+            val otherScale = style.upcomingScale / 0.6f
             plan.topIndex?.let { i ->
-                KaraokeLine(lyrics.lines[i], position, 1f, highlight = i == current, align = firstAlign, fontScale = fontScale, style = style)
+                KaraokeLine(lyrics.lines[i], position, if (i == current) style.currentScale else otherScale, highlight = i == current, align = firstAlign, fontScale = fontScale, style = style)
             }
             Spacer(Modifier.height(((20 + style.lineSpacingDp) * fontScale).dp))
             plan.bottomIndex?.let { i ->
-                KaraokeLine(lyrics.lines[i], position, 1f, highlight = i == current, align = secondAlign, fontScale = fontScale, style = style)
+                KaraokeLine(lyrics.lines[i], position, if (i == current) style.currentScale else otherScale, highlight = i == current, align = secondAlign, fontScale = fontScale, style = style)
             }
         } else {
             // Default: kasalukuyang linya, at ang susunod na mas maliit sa ibaba.
             // Bago magsimula, ipinapakita na ang unang linya para makapaghanda ang kumakanta.
             val index = maxOf(current, 0)
-            KaraokeLine(lyrics.lines[index], position, 1f, highlight = current >= 0, align = firstAlign, fontScale = fontScale, style = style)
+            KaraokeLine(lyrics.lines[index], position, style.currentScale, highlight = current >= 0, align = firstAlign, fontScale = fontScale, style = style)
             Spacer(Modifier.height(((28 + style.lineSpacingDp) * fontScale).dp))
             lyrics.lines.getOrNull(index + 1)?.let {
-                KaraokeLine(it, position, 0.6f, highlight = false, align = secondAlign, fontScale = fontScale, style = style)
+                KaraokeLine(it, position, style.upcomingScale, highlight = false, align = secondAlign, fontScale = fontScale, style = style)
             }
         }
     }
@@ -209,9 +211,9 @@ private fun KaraokeLine(
     val text = buildAnnotatedString {
         for (w in line.words) {
             val color = when {
-                !highlight -> Color.White.copy(alpha = 0.75f)
+                !highlight -> style.upcomingTextColor.copy(alpha = style.upcomingOpacity)
                 position >= w.timeMs -> style.highlight
-                else -> Color.White
+                else -> style.currentTextColor
             }
             val shown = LyricText.format(w.text, style.caseMode, wordStart)
             wordStart = w.text.isEmpty() || w.text.last().isWhitespace()
@@ -226,7 +228,7 @@ private fun KaraokeLine(
             fontFamily = style.font.toFontFamily(),
             letterSpacing = style.letterSpacingSp.sp,
             textAlign = align,
-            shadow = style.outline.shadow()
+            shadow = style.outline.shadow(style.shadowColor)
         ),
         modifier = Modifier.fillMaxWidth()
     )
