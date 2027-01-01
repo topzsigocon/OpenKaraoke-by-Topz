@@ -80,11 +80,13 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
     var selected by rememberSaveable { mutableStateOf(-1) }
 
     val categories = listOf(
-        uiText(vm.appLanguage, "General", "Pangkalahatan") to uiText(vm.appLanguage, "Language and backup", "Wika at backup"),
-        uiText(vm.appLanguage, "Library and storage", "Library at imbakan") to uiText(vm.appLanguage, "Folders, scan, sorting, encoding", "Folders, scan, pag-uuri, encoding"),
-        uiText(vm.appLanguage, "Karaoke display", "Itsura ng karaoke") to uiText(vm.appLanguage, "Lyrics, video, countdown, orientation", "Lyrics, video, countdown, orientation"),
-        uiText(vm.appLanguage, "Audio", "Tunog") to uiText(vm.appLanguage, "SoundFont, volume, performance, mic", "SoundFont, lakas, performance, mic"),
-        uiText(vm.appLanguage, "Playback and controller", "Playback at controller") to uiText(vm.appLanguage, "Queue, keypad, bubble, compact panel", "Queue, keypad, bubble, compact panel")
+        uiText(vm.appLanguage, "General", "Pangkalahatan") to uiText(vm.appLanguage, "Language, backup", "Wika, backup"),
+        uiText(vm.appLanguage, "Library & Storage", "Library at imbakan") to uiText(vm.appLanguage, "Folders, sorting, encoding", "Folders, pag-uuri, encoding"),
+        uiText(vm.appLanguage, "Karaoke Display", "Display ng karaoke") to uiText(vm.appLanguage, "Display behavior, video, countdown", "Display, video, countdown"),
+        uiText(vm.appLanguage, "Lyrics Appearance", "Itsura ng lyrics") to uiText(vm.appLanguage, "Size, colors, effects, positioning", "Laki, kulay, effects, puwesto"),
+        uiText(vm.appLanguage, "Audio", "Tunog") to uiText(vm.appLanguage, "SoundFont, volume, performance", "SoundFont, lakas, performance"),
+        uiText(vm.appLanguage, "Playback", "Playback") to uiText(vm.appLanguage, "Queue, repeat, keypad", "Queue, repeat, keypad"),
+        uiText(vm.appLanguage, "Floating Controller & Bubble", "Floating controller at bubble") to uiText(vm.appLanguage, "Bubble, panel, customization", "Bubble, panel, customization")
     )
 
     @Composable
@@ -93,8 +95,10 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             0 -> GeneralSettings(vm)
             1 -> LibrarySettings(vm) { picking = it }
             2 -> DisplaySettings(vm)
-            3 -> AudioSettings(vm)
-            4 -> PlaybackSettings(vm)
+            3 -> LyricsSettings(vm)
+            4 -> AudioSettings(vm)
+            5 -> PlaybackSettings(vm)
+            6 -> ControllerSettings(vm)
         }
     }
 
@@ -364,120 +368,6 @@ private fun LibrarySettings(vm: KaraokeViewModel, onPickFolder: (FileKind) -> Un
 
 @Composable
 private fun DisplaySettings(vm: KaraokeViewModel) {
-        KaraokePreview(vm.karaokeLayout, vm.lyricsPosition, vm.lyricsAlignment, vm.karaokeStyle)
-        Spacer(Modifier.height(12.dp))
-    ChoiceRow(
-        title = uiText(vm.appLanguage, "Text size", "Laki ng letra"),
-        options = listOf(
-            LyricsSize.SMALL to uiText(vm.appLanguage, "Small", "Maliit"),
-            LyricsSize.MEDIUM to uiText(vm.appLanguage, "Medium", "Katamtaman"),
-            LyricsSize.LARGE to uiText(vm.appLanguage, "Large", "Malaki"),
-            LyricsSize.XLARGE to "XL"
-        ),
-        selected = vm.lyricsSize,
-        onSelect = { vm.chooseLyricsSize(it) }
-    )
-    Spacer(Modifier.height(8.dp))
-
-    ColorChoiceRow(vm.appLanguage, vm.highlightColor) { vm.chooseHighlightColor(it) }
-    Spacer(Modifier.height(8.dp))
-
-    ChoiceRow(
-        title = uiText(vm.appLanguage, "Text case", "Uri ng titik"),
-        options = listOf(
-            LyricsCase.ORIGINAL to uiText(vm.appLanguage, "Original", "Original"),
-            LyricsCase.UPPERCASE to "ABC",
-            LyricsCase.TITLE to "Abc"
-        ),
-        selected = vm.lyricsCase,
-        onSelect = { vm.chooseLyricsCase(it) }
-    )
-    Hint(uiText(vm.appLanguage, "ABC: all uppercase. Abc: normal title case.", "ABC: lahat uppercase. Abc: normal capitalization."))
-    Spacer(Modifier.height(8.dp))
-
-    ChoiceRow(
-        title = uiText(vm.appLanguage, "Text shadow/outline", "Anino/outline ng letra"),
-        options = listOf(
-            LyricsOutline.NONE to uiText(vm.appLanguage, "None", "Wala"),
-            LyricsOutline.THIN to uiText(vm.appLanguage, "Thin", "Manipis"),
-            LyricsOutline.MEDIUM to uiText(vm.appLanguage, "Medium", "Katamtaman"),
-            LyricsOutline.THICK to uiText(vm.appLanguage, "Thick", "Makapal")
-        ),
-        selected = vm.lyricsOutline,
-        onSelect = { vm.chooseLyricsOutline(it) }
-    )
-    Spacer(Modifier.height(8.dp))
-    Spacer(Modifier.height(16.dp))
-    SectionTitle(uiText(vm.appLanguage, "Layout", "Layout"))
-    Spacer(Modifier.height(8.dp))
-        ChoiceRow(
-            title = uiText(vm.appLanguage, "Lyrics layout", "Layout ng lyrics"),
-            options = listOf(
-                KaraokeLayout.DEFAULT to uiText(vm.appLanguage, "Default", "Default"),
-                KaraokeLayout.TWO_LINE to uiText(vm.appLanguage, "Two-line", "Dalawang linya")
-            ),
-            selected = vm.karaokeLayout,
-            onSelect = { vm.chooseKaraokeLayout(it) }
-        )
-        Text(
-            uiText(vm.appLanguage, "Default: current line with the next line smaller below. Two-line: two lines alternate on screen.", "Default: current line, tapos mas maliit ang next line sa ibaba. Two-line: dalawang linya ang salitan sa screen."),
-            color = KColors.CreamDim,
-            style = MaterialTheme.typography.bodySmall
-        )
-        Spacer(Modifier.height(12.dp))
-        ChoiceRow(
-            title = uiText(vm.appLanguage, "Lyrics position", "Posisyon ng lyrics"),
-            options = listOf(
-                LyricsPosition.CENTER to uiText(vm.appLanguage, "Center", "Gitna"),
-                LyricsPosition.BOTTOM to uiText(vm.appLanguage, "Bottom", "Ibaba")
-            ),
-            selected = vm.lyricsPosition,
-            onSelect = { vm.chooseLyricsPosition(it) }
-        )
-        Spacer(Modifier.height(12.dp))
-        ChoiceRow(
-            title = uiText(vm.appLanguage, "Lyrics alignment", "Alignment ng lyrics"),
-            options = listOf(
-                LyricsAlignment.CENTERED to uiText(vm.appLanguage, "Centered", "Nakasentro"),
-                LyricsAlignment.OPPOSING to uiText(vm.appLanguage, "Opposing", "Magkabilang panig")
-            ),
-            selected = vm.lyricsAlignment,
-            onSelect = { vm.chooseLyricsAlignment(it) }
-        )
-        Text(
-            uiText(vm.appLanguage, "Opposing: the first line is on the left and the second line is on the right.", "Opposing: nasa left ang first line at nasa right ang second line."),
-            color = KColors.CreamDim,
-            style = MaterialTheme.typography.bodySmall
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(uiText(vm.appLanguage, "Pre-song countdown", "Pahinga bago magsimula ang kanta"), color = KColors.Cream, fontWeight = FontWeight.Bold)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { vm.changeIntroSeconds(-1) }) { Text("−") }
-            Text(
-                if (vm.introSeconds == 0) uiText(vm.appLanguage, "No countdown", "Walang countdown") else uiText(vm.appLanguage, "${vm.introSeconds} seconds", "${vm.introSeconds} segundo"),
-                color = KColors.Gold,
-                fontWeight = FontWeight.Bold
-            )
-            TextButton(onClick = { vm.changeIntroSeconds(1) }) { Text("+") }
-        }
-        Text(
-            uiText(vm.appLanguage, "While waiting, the song title, artist, and number appear in the center. Karaoke Mode only; 0 disables the countdown.", "Habang naghihintay, lalabas sa center ang title, artist, at song number. Karaoke Mode lang ito; 0 para walang countdown."),
-            color = KColors.CreamDim,
-            style = MaterialTheme.typography.bodySmall
-        )
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(uiText(vm.appLanguage, "Automatic Karaoke Mode", "Automatic Karaoke Mode"), color = KColors.Cream, fontWeight = FontWeight.Bold)
-                Text(
-                    uiText(vm.appLanguage, "Automatically enter Karaoke Mode when a song starts, including the countdown and title card.", "Automatic na papasok sa Karaoke Mode kapag nag-start ang song, kasama ang countdown at title card."),
-                    color = KColors.CreamDim,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            Switch(checked = vm.autoKaraoke, onCheckedChange = { vm.toggleAutoKaraoke() })
-        }
-    Spacer(Modifier.height(16.dp))
     SectionTitle(uiText(vm.appLanguage, "Video", "Video"))
     Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -528,6 +418,123 @@ private fun DisplaySettings(vm: KaraokeViewModel) {
     )
     Spacer(Modifier.height(16.dp))
 
+    Spacer(Modifier.height(16.dp))
+        Text(uiText(vm.appLanguage, "Pre-song countdown", "Pahinga bago magsimula ang kanta"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { vm.changeIntroSeconds(-1) }) { Text("−") }
+            Text(
+                if (vm.introSeconds == 0) uiText(vm.appLanguage, "No countdown", "Walang countdown") else uiText(vm.appLanguage, "${vm.introSeconds} seconds", "${vm.introSeconds} segundo"),
+                color = KColors.Gold,
+                fontWeight = FontWeight.Bold
+            )
+            TextButton(onClick = { vm.changeIntroSeconds(1) }) { Text("+") }
+        }
+        Text(
+            uiText(vm.appLanguage, "While waiting, the song title, artist, and number appear in the center. Karaoke Mode only; 0 disables the countdown.", "Habang naghihintay, lalabas sa center ang title, artist, at song number. Karaoke Mode lang ito; 0 para walang countdown."),
+            color = KColors.CreamDim,
+            style = MaterialTheme.typography.bodySmall
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(uiText(vm.appLanguage, "Automatic Karaoke Mode", "Automatic Karaoke Mode"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text(
+                    uiText(vm.appLanguage, "Automatically enter Karaoke Mode when a song starts, including the countdown and title card.", "Automatic na papasok sa Karaoke Mode kapag nag-start ang song, kasama ang countdown at title card."),
+                    color = KColors.CreamDim,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Switch(checked = vm.autoKaraoke, onCheckedChange = { vm.toggleAutoKaraoke() })
+        }
+    Spacer(Modifier.height(16.dp))
+}
+
+@Composable
+private fun LyricsSettings(vm: KaraokeViewModel) {
+        KaraokePreview(vm.karaokeLayout, vm.lyricsPosition, vm.lyricsAlignment, vm.karaokeStyle)
+        Spacer(Modifier.height(12.dp))
+    ChoiceRow(
+        title = uiText(vm.appLanguage, "Text size", "Laki ng letra"),
+        options = listOf(
+            LyricsSize.SMALL to uiText(vm.appLanguage, "Small", "Maliit"),
+            LyricsSize.MEDIUM to uiText(vm.appLanguage, "Medium", "Katamtaman"),
+            LyricsSize.LARGE to uiText(vm.appLanguage, "Large", "Malaki"),
+            LyricsSize.XLARGE to "XL"
+        ),
+        selected = vm.lyricsSize,
+        onSelect = { vm.chooseLyricsSize(it) }
+    )
+    Spacer(Modifier.height(8.dp))
+
+    ColorChoiceRow(vm.appLanguage, vm.highlightColor) { vm.chooseHighlightColor(it) }
+    Spacer(Modifier.height(8.dp))
+
+    ChoiceRow(
+        title = uiText(vm.appLanguage, "Text case", "Uri ng titik"),
+        options = listOf(
+            LyricsCase.ORIGINAL to uiText(vm.appLanguage, "Original", "Original"),
+            LyricsCase.UPPERCASE to "ABC",
+            LyricsCase.TITLE to "Abc"
+        ),
+        selected = vm.lyricsCase,
+        onSelect = { vm.chooseLyricsCase(it) }
+    )
+    Hint(uiText(vm.appLanguage, "ABC: all uppercase. Abc: normal title case.", "ABC: lahat uppercase. Abc: normal capitalization."))
+    Spacer(Modifier.height(8.dp))
+
+    ChoiceRow(
+        title = uiText(vm.appLanguage, "Text shadow/outline", "Anino/outline ng letra"),
+        options = listOf(
+            LyricsOutline.NONE to uiText(vm.appLanguage, "None", "Wala"),
+            LyricsOutline.THIN to uiText(vm.appLanguage, "Thin", "Manipis"),
+            LyricsOutline.MEDIUM to uiText(vm.appLanguage, "Medium", "Katamtaman"),
+            LyricsOutline.THICK to uiText(vm.appLanguage, "Thick", "Makapal")
+        ),
+        selected = vm.lyricsOutline,
+        onSelect = { vm.chooseLyricsOutline(it) }
+    )
+    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(16.dp))
+        ChoiceRow(
+            title = uiText(vm.appLanguage, "Lyrics layout", "Layout ng lyrics"),
+            options = listOf(
+                KaraokeLayout.DEFAULT to uiText(vm.appLanguage, "Default", "Default"),
+                KaraokeLayout.TWO_LINE to uiText(vm.appLanguage, "Two-line", "Dalawang linya")
+            ),
+            selected = vm.karaokeLayout,
+            onSelect = { vm.chooseKaraokeLayout(it) }
+        )
+        Text(
+            uiText(vm.appLanguage, "Default: current line with the next line smaller below. Two-line: two lines alternate on screen.", "Default: current line, tapos mas maliit ang next line sa ibaba. Two-line: dalawang linya ang salitan sa screen."),
+            color = KColors.CreamDim,
+            style = MaterialTheme.typography.bodySmall
+        )
+        Spacer(Modifier.height(12.dp))
+        ChoiceRow(
+            title = uiText(vm.appLanguage, "Lyrics position", "Posisyon ng lyrics"),
+            options = listOf(
+                LyricsPosition.CENTER to uiText(vm.appLanguage, "Center", "Gitna"),
+                LyricsPosition.BOTTOM to uiText(vm.appLanguage, "Bottom", "Ibaba")
+            ),
+            selected = vm.lyricsPosition,
+            onSelect = { vm.chooseLyricsPosition(it) }
+        )
+        Spacer(Modifier.height(12.dp))
+        ChoiceRow(
+            title = uiText(vm.appLanguage, "Lyrics alignment", "Alignment ng lyrics"),
+            options = listOf(
+                LyricsAlignment.CENTERED to uiText(vm.appLanguage, "Centered", "Nakasentro"),
+                LyricsAlignment.OPPOSING to uiText(vm.appLanguage, "Opposing", "Magkabilang panig")
+            ),
+            selected = vm.lyricsAlignment,
+            onSelect = { vm.chooseLyricsAlignment(it) }
+        )
+        Text(
+            uiText(vm.appLanguage, "Opposing: the first line is on the left and the second line is on the right.", "Opposing: nasa left ang first line at nasa right ang second line."),
+            color = KColors.CreamDim,
+            style = MaterialTheme.typography.bodySmall
+        )
+        Spacer(Modifier.height(12.dp))
 }
 
 @Composable
@@ -628,15 +635,10 @@ private fun PlaybackSettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(8.dp))
     MoreSwitch(uiText(vm.appLanguage, "Keypad vibration", "Vibration sa keypad"), null, vm.keypadHaptics) { vm.toggleKeypadHaptics() }
     Spacer(Modifier.height(8.dp))
-    ChoiceRow(
-        title = uiText(vm.appLanguage, "Fade bubble when idle", "I-fade ang bubble kapag idle"),
-        options = listOf(0 to "Off", 5 to "5 s", 10 to "10 s", 20 to "20 s"),
-        selected = vm.bubbleFadeSeconds,
-        onSelect = { vm.chooseBubbleFadeSeconds(it) }
-    )
-    Hint(uiText(vm.appLanguage, "The collapsed bubble becomes translucent but remains tappable.", "Magiging translucent ang closed bubble pero puwede pa ring i-tap."))
-    Spacer(Modifier.height(16.dp))
+}
 
+@Composable
+private fun ControllerSettings(vm: KaraokeViewModel) {
     SectionTitle(uiText(vm.appLanguage, "Floating bubble", "Floating bubble"))
     Spacer(Modifier.height(8.dp))
     ChoiceRow(
@@ -668,6 +670,15 @@ private fun PlaybackSettings(vm: KaraokeViewModel) {
         onSelect = { vm.chooseBubbleSide(it) }
     )
     Hint(uiText(vm.appLanguage, "Drag the bubble to move it anywhere. Opacity applies when the bubble is collapsed.", "I-drag ang bubble para ilipat kahit saan. Ang opacity ay para sa saradong bubble."))
+    Spacer(Modifier.height(16.dp))
+
+    ChoiceRow(
+        title = uiText(vm.appLanguage, "Fade bubble when idle", "I-fade ang bubble kapag idle"),
+        options = listOf(0 to "Off", 5 to "5 s", 10 to "10 s", 20 to "20 s"),
+        selected = vm.bubbleFadeSeconds,
+        onSelect = { vm.chooseBubbleFadeSeconds(it) }
+    )
+    Hint(uiText(vm.appLanguage, "The collapsed bubble becomes translucent but remains tappable.", "Magiging translucent ang closed bubble pero puwede pa ring i-tap."))
     Spacer(Modifier.height(16.dp))
 
     SectionTitle(uiText(vm.appLanguage, "Compact floating controller", "Compact floating controller"))
