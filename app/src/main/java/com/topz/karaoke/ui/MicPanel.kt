@@ -45,7 +45,7 @@ fun MicPanel(vm: KaraokeViewModel) {
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(uiText(vm.appLanguage, "🎙 Microphone echo / reverb", "🎙 Mic echo / reverb"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                IconText(uiText(vm.appLanguage, "🎙 Microphone echo / reverb", "🎙 Mic echo / reverb"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                 Text(
                     uiText(vm.appLanguage, "Use headphones or a wired microphone to prevent speaker feedback.", "Gumamit ng headphones o wired mic para maiwasan ang feedback sa speaker."),
                     color = KColors.CreamDim,

@@ -188,13 +188,13 @@ private fun ControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Unit, onCl
                     },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                IconText(
                     "☰  ${uiText(vm.appLanguage, "Controller (drag)", "Controller (hilahin)")}",
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).padding(vertical = 6.dp)
                 )
-                TextButton(onClick = onClose) { Text("✕") }
+                TextButton(onClick = onClose) { IconText("✕") }
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -383,7 +383,7 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                     .padding(horizontal = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                IconText(
                     "☰  ${uiText(vm.appLanguage, "Compact Controller", "Compact Controller")}",
                     color = KColors.Gold,
                     fontWeight = FontWeight.Bold,
@@ -393,7 +393,7 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                     modifier = Modifier.weight(1f)
                 )
                 TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                    Text("✕", color = KColors.Gold)
+                    IconText("✕", color = KColors.Gold)
                 }
             }
 
@@ -644,7 +644,7 @@ private fun CompactControllerPanel(vm: KaraokeViewModel, onDrag: (Offset) -> Uni
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("◢", color = KColors.Gold, fontSize = 18.sp)
+                    IconText("◢", color = KColors.Gold, fontSize = 18.sp)
                 }
             }
         }
@@ -660,7 +660,7 @@ private fun CompactKey(label: String, modifier: Modifier, accent: Boolean = fals
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        IconText(
             label,
             color = if (accent) KColors.Navy else KColors.Cream,
             fontSize = when { label == "SPACE" -> 9.sp; label.length > 1 -> 11.sp; else -> 15.sp },
@@ -697,7 +697,7 @@ private fun KeyButton(label: String, accent: Boolean, modifier: Modifier, onClic
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        IconText(
             label,
             color = if (accent) KColors.Navy else KColors.Cream,
             fontSize = 20.sp,

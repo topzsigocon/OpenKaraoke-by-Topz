@@ -136,7 +136,7 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                                     tab = i
                                     openSong = null
                                 },
-                                icon = { Text(item.first) },
+                                icon = { IconText(item.first) },
                                 label = { Text(item.second) }
                             )
                         }
@@ -154,7 +154,7 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                                 tab = i
                                 openSong = null
                             },
-                            icon = { Text(item.first) },
+                            icon = { IconText(item.first) },
                             label = { Text(item.second) }
                         )
                     }
@@ -225,12 +225,12 @@ private fun NowPlayingBar(vm: KaraokeViewModel, onOpen: () -> Unit) {
             )
             Text(statusText, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
-        TextButton(onClick = { vm.enterKaraokeMode() }) { Text("📺", fontSize = 22.sp) }
+        TextButton(onClick = { vm.enterKaraokeMode() }) { IconText("📺", fontSize = 22.sp) }
         TextButton(
             onClick = { player.togglePlayPause() },
             enabled = player.status == PlayerStatus.PLAYING || player.status == PlayerStatus.PAUSED
-        ) { Text(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶", fontSize = 22.sp) }
-        TextButton(onClick = { vm.skip() }) { Text("⏭", fontSize = 22.sp) }
+        ) { IconText(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶", fontSize = 22.sp) }
+        TextButton(onClick = { vm.skip() }) { IconText("⏭", fontSize = 22.sp) }
     }
 }
 
@@ -244,7 +244,7 @@ private fun AppHeader() {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("🎤", fontSize = 22.sp)
+        IconText("🎤", fontSize = 22.sp)
         Text(
             text = "  OpenKaraoke",
             color = KColors.Gold,

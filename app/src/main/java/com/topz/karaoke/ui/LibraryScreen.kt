@@ -122,7 +122,7 @@ fun LibraryScreen(
             TextButton(onClick = { vm.clearHistory() }) { Text(uiText(vm.appLanguage, "Clear history", "Burahin ang history")) }
         }
         if (filter != LibraryFilter.ALL && results.isEmpty()) {
-            Text(
+            IconText(
                 if (filter == LibraryFilter.FAVORITES) {
                     uiText(vm.appLanguage, "No favorites yet. Tap ☆ on a song to add it here.", "Wala pang favorites. I-tap ang ☆ sa song para idagdag dito.")
                 } else {
@@ -193,7 +193,7 @@ private fun SongRow(
             Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onToggleFavorite),
             contentAlignment = Alignment.Center
         ) {
-            Text(if (favorite) "★" else "☆", color = KColors.Gold, fontSize = 22.sp)
+            IconText(if (favorite) "★" else "☆", color = KColors.Gold, fontSize = 22.sp)
         }
         Button(onClick = onAdd, contentPadding = PaddingValues(horizontal = 10.dp)) {
             Text(uiText(language, "+ Queue", "+ Idagdag sa pila"))
@@ -226,7 +226,7 @@ private fun FilterChipButton(label: String, selected: Boolean, modifier: Modifie
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        IconText(
             label,
             color = if (selected) KColors.Navy else KColors.Cream,
             fontWeight = FontWeight.Bold,

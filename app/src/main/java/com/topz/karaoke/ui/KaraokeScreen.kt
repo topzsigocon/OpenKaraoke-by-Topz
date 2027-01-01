@@ -91,7 +91,7 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
             } else if (lyrics == null) {
                 CenterMessage(song.title, uiText(vm.appLanguage, "Loading...", "Nilo-load..."))
             } else if (lyrics.lines.isEmpty()) {
-                CenterMessage("♪ ${song.title} ♪", uiText(vm.appLanguage, "No lyrics available for this song.", "Walang lyrics ang kantang ito."))
+                CenterMessage(song.title, uiText(vm.appLanguage, "No lyrics available for this song.", "Walang lyrics ang kantang ito."))
             } else {
                 // Position: Center (default) o Bottom
                 val atBottom = vm.lyricsPosition == LyricsPosition.BOTTOM
@@ -228,9 +228,10 @@ private fun KaraokeLine(
 @Composable
 private fun CenterMessage(title: String, subtitle: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+        IconText(
             title,
             color = Color.White,
+            fontSize = 34.sp,
             style = TextStyle(
                 fontSize = 34.sp,
                 fontWeight = FontWeight.Bold,
@@ -254,7 +255,7 @@ private fun OverlayChip(text: String, gold: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
-        Text(
+        IconText(
             text,
             color = if (gold) KColors.Gold else KColors.Cream,
             fontWeight = FontWeight.Bold,
@@ -296,9 +297,9 @@ private fun QueuePeekDialog(vm: KaraokeViewModel, onDismiss: () -> Unit) {
                                 }
                             }
                             if (index > 0) {
-                                TextButton(onClick = { vm.moveToTop(index) }) { Text("▲") }
+                                TextButton(onClick = { vm.moveToTop(index) }) { IconText("▲") }
                             }
-                            TextButton(onClick = { vm.removeFromQueue(index) }) { Text("✕") }
+                            TextButton(onClick = { vm.removeFromQueue(index) }) { IconText("✕") }
                         }
                     }
                 }

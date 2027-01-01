@@ -90,13 +90,13 @@ fun LyricsScreen(song: Song, vm: KaraokeViewModel, onBack: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("← ${uiText(vm.appLanguage, "Back", "Bumalik")}") }
+            TextButton(onClick = onBack) { IconText("← ${uiText(vm.appLanguage, "Back", "Bumalik")}") }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { vm.toggleFavorite(song) }) {
-                Text(if (vm.isFavorite(song)) "★" else "☆", fontSize = 22.sp)
+                IconText(if (vm.isFavorite(song)) "★" else "☆", fontSize = 22.sp)
             }
             if (isCurrent) {
-                TextButton(onClick = { vm.enterKaraokeMode() }) { Text("📺 Karaoke") }
+                TextButton(onClick = { vm.enterKaraokeMode() }) { IconText("📺 Karaoke") }
             }
             Button(onClick = { vm.enqueue(song) }) { Text(uiText(vm.appLanguage, "+ Add to queue", "+ Idagdag sa queue")) }
         }
@@ -162,11 +162,11 @@ private fun LyricsView(ready: LoadState.Ready, song: Song, vm: KaraokeViewModel,
     if (isCurrent) {
         PlayerControls(player, vm.lyricsOffsetMs, vm.appLanguage) { vm.changeLyricsOffset(it) }
     } else {
-        Button(onClick = { vm.playNow(song) }) { Text(uiText(vm.appLanguage, "▶ Play now", "▶ I-play ngayon")) }
+        Button(onClick = { vm.playNow(song) }) { IconText(uiText(vm.appLanguage, "▶ Play now", "▶ I-play ngayon")) }
     }
     if (isCurrent) {
         TextButton(onClick = { micOpen = !micOpen }) {
-            Text(
+            IconText(
                 (if (micOpen) uiText(vm.appLanguage, "🎙 Hide mic", "🎙 Itago ang mic") else uiText(vm.appLanguage, "🎙 Mic echo/reverb", "🎙 Mic echo/reverb")) +
                     (if (vm.micEnabled) uiText(vm.appLanguage, " (on)", " (naka-on)") else "")
             )
@@ -204,9 +204,9 @@ private fun PlayerControls(player: Player, syncMs: Int, language: String, onSync
         Button(
             onClick = { player.togglePlayPause() },
             enabled = status == PlayerStatus.PLAYING || status == PlayerStatus.PAUSED
-        ) { Text(if (status == PlayerStatus.PLAYING) "⏸" else "▶") }
+        ) { IconText(if (status == PlayerStatus.PLAYING) "⏸" else "▶") }
         Spacer(Modifier.width(8.dp))
-        OutlinedButton(onClick = { player.stop() }) { Text("⏹") }
+        OutlinedButton(onClick = { player.stop() }) { IconText("⏹") }
         Spacer(Modifier.width(12.dp))
         Text(
             text = when (status) {
@@ -266,7 +266,7 @@ private fun PlayerControls(player: Player, syncMs: Int, language: String, onSync
         if (melody != null) {
             val melodyMuted = melody in player.mutedChannels
             OutlinedButton(onClick = { player.toggleMute(melody) }) {
-                Text(if (melodyMuted) uiText(language, "🎤 Restore melody", "🎤 Ibalik ang melody") else uiText(language, "🎤 Mute melody (karaoke)", "🎤 I-mute ang melody (karaoke)"))
+                IconText(if (melodyMuted) uiText(language, "🎤 Restore melody", "🎤 Ibalik ang melody") else uiText(language, "🎤 Mute melody (karaoke)", "🎤 I-mute ang melody (karaoke)"))
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -288,7 +288,7 @@ private fun PlayerControls(player: Player, syncMs: Int, language: String, onSync
                             .clickable { player.toggleMute(info.channel) }
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Text(
+                        IconText(
                             (if (muted) "🔇 " else "") + info.label,
                             color = if (muted) KColors.CreamDim else KColors.Navy,
                             style = MaterialTheme.typography.bodySmall,

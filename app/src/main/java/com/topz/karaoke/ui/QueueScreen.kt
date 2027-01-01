@@ -57,17 +57,17 @@ fun QueueScreen(vm: KaraokeViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (now == null) {
                     Button(onClick = { vm.playNextFromQueue() }, enabled = vm.queue.isNotEmpty()) {
-                        Text(uiText(vm.appLanguage, "▶ Start queue", "▶ Simulan ang pila"))
+                        IconText(uiText(vm.appLanguage, "▶ Start queue", "▶ Simulan ang pila"))
                     }
                 } else {
                     Button(
                         onClick = { player.togglePlayPause() },
                         enabled = player.status == PlayerStatus.PLAYING || player.status == PlayerStatus.PAUSED
-                    ) { Text(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶") }
+                    ) { IconText(if (player.status == PlayerStatus.PLAYING) "⏸" else "▶") }
                     Spacer(Modifier.width(8.dp))
-                    OutlinedButton(onClick = { vm.skip() }) { Text(uiText(vm.appLanguage, "⏭ Next", "⏭ Susunod")) }
+                    OutlinedButton(onClick = { vm.skip() }) { IconText(uiText(vm.appLanguage, "⏭ Next", "⏭ Susunod")) }
                     Spacer(Modifier.width(8.dp))
-                    OutlinedButton(onClick = { player.stop() }) { Text("⏹") }
+                    OutlinedButton(onClick = { player.stop() }) { IconText("⏹") }
                 }
             }
         }
@@ -81,7 +81,7 @@ fun QueueScreen(vm: KaraokeViewModel) {
                 modifier = Modifier.weight(1f)
             )
             if (vm.queue.size > 1) {
-                TextButton(onClick = { vm.shuffleQueue() }) { Text(uiText(vm.appLanguage, "🔀 Shuffle", "🔀 I-shuffle")) }
+                TextButton(onClick = { vm.shuffleQueue() }) { IconText(uiText(vm.appLanguage, "🔀 Shuffle", "🔀 I-shuffle")) }
             }
             if (vm.queue.isNotEmpty()) {
                 TextButton(onClick = { vm.clearQueue() }) { Text(uiText(vm.appLanguage, "Clear all", "Burahin lahat")) }
@@ -122,10 +122,10 @@ fun QueueScreen(vm: KaraokeViewModel) {
                         }
                     }
                     if (index > 0) {
-                        TextButton(onClick = { vm.moveToTop(index) }) { Text("▲") }
+                        TextButton(onClick = { vm.moveToTop(index) }) { IconText("▲") }
                     }
-                    TextButton(onClick = { vm.playQueueItem(index) }) { Text("▶") }
-                    TextButton(onClick = { vm.removeFromQueue(index) }) { Text("✕") }
+                    TextButton(onClick = { vm.playQueueItem(index) }) { IconText("▶") }
+                    TextButton(onClick = { vm.removeFromQueue(index) }) { IconText("✕") }
                 }
             }
         }

@@ -190,7 +190,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                     ) {
                         TextButton(onClick = { selected = -1 }) {
-                            Text("‹  " + uiText(vm.appLanguage, "All settings", "Lahat ng setting"), color = KColors.Gold)
+                            IconText("‹  " + uiText(vm.appLanguage, "All settings", "Lahat ng setting"), color = KColors.Gold)
                         }
                         Text(categories[selected].first, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Hint(categories[selected].second)
@@ -357,7 +357,7 @@ private fun LibrarySettings(vm: KaraokeViewModel, onPickFolder: (FileKind) -> Un
     var menu by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
-            Text((ENCODINGS.firstOrNull { it.first == vm.lyricsEncoding }?.second ?: vm.lyricsEncoding) + "  ▼")
+            IconText((ENCODINGS.firstOrNull { it.first == vm.lyricsEncoding }?.second ?: vm.lyricsEncoding) + "  ▼")
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             for ((code, label) in ENCODINGS) {
@@ -598,7 +598,7 @@ private fun AudioSettings(vm: KaraokeViewModel) {
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(uiText(vm.appLanguage, "Mute melody by default", "I-mute ang melody by default"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+            IconText(uiText(vm.appLanguage, "Mute melody by default", "I-mute ang melody by default"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             Hint(uiText(vm.appLanguage, "Applies to songs without saved settings. You can still change it per song.", "Para sa songs na walang saved settings. Puwede pa ring baguhin per song."))
         }
         Switch(checked = vm.muteMelodyDefault, onCheckedChange = { vm.toggleMuteMelodyDefault() })
@@ -769,7 +769,7 @@ internal fun SoundFontRow(name: String, selected: Boolean, onClick: () -> Unit) 
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 8.dp)
     ) {
-        Text(if (selected) "◉" else "○", color = KColors.Gold)
+        IconText(if (selected) "◉" else "○", color = KColors.Gold)
         Text("  $name", color = if (selected) KColors.Cream else KColors.CreamDim)
     }
 }

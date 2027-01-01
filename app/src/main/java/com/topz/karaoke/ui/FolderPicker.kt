@@ -81,7 +81,7 @@ fun FolderPickerDialog(
                     val c = current
                     if (c != null) {
                         item {
-                            Text(
+                            IconText(
                                 "⬆ ${uiText(language, "Up", "Pataas")}",
                                 color = KColors.Gold,
                                 modifier = Modifier
@@ -94,7 +94,7 @@ fun FolderPickerDialog(
                         }
                     }
                     items(folders, key = { it.absolutePath }) { dir ->
-                        Text(
+                        IconText(
                             if (current == null) labelOf(dir) else "📁 ${dir.name}",
                             color = KColors.Cream,
                             maxLines = 1,
