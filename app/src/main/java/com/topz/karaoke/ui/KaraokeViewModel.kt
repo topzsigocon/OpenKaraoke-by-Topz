@@ -116,6 +116,10 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var floatingControllerYdp by mutableStateOf(settings.getFloatingControllerYdp())
         private set
+    var floatingPanelXdp by mutableStateOf(settings.getFloatingPanelXdp())
+        private set
+    var floatingPanelYdp by mutableStateOf(settings.getFloatingPanelYdp())
+        private set
     var bubbleSide by mutableStateOf(settings.getBubbleSide())
         private set
     var lyricsEncoding by mutableStateOf(settings.getLyricsEncoding())
@@ -374,6 +378,13 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         settings.setFloatingControllerYdp(floatingControllerYdp)
     }
 
+    fun saveFloatingPanelPosition(xDp: Float, yDp: Float) {
+        floatingPanelXdp = xDp.coerceAtLeast(0f)
+        floatingPanelYdp = yDp.coerceAtLeast(0f)
+        settings.setFloatingPanelXdp(floatingPanelXdp)
+        settings.setFloatingPanelYdp(floatingPanelYdp)
+    }
+
     fun chooseBubbleSide(value: BubbleSide) {
         bubbleSide = value
         settings.setBubbleSide(value)
@@ -382,6 +393,10 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         floatingControllerYdp = -1f
         settings.setFloatingControllerXdp(-1f)
         settings.setFloatingControllerYdp(-1f)
+        floatingPanelXdp = -1f
+        floatingPanelYdp = -1f
+        settings.setFloatingPanelXdp(-1f)
+        settings.setFloatingPanelYdp(-1f)
     }
 
     fun chooseLyricsEncoding(name: String) {

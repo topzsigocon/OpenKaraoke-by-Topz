@@ -171,6 +171,17 @@ class SettingsStore(context: Context) : SongPrefsStore {
         prefs.edit().putFloat("floating_controller_y_pos_dp", v).apply()
     }
 
+    /** Puwesto ng nakabukas na panel, hiwalay sa bubble. Negatibo = hindi pa nahihila. */
+    fun getFloatingPanelXdp(): Float = prefs.getFloat("floating_panel_x_dp", -1f)
+    fun setFloatingPanelXdp(v: Float) {
+        prefs.edit().putFloat("floating_panel_x_dp", v).apply()
+    }
+
+    fun getFloatingPanelYdp(): Float = prefs.getFloat("floating_panel_y_dp", -1f)
+    fun setFloatingPanelYdp(v: Float) {
+        prefs.edit().putFloat("floating_panel_y_dp", v).apply()
+    }
+
     fun getBubbleSide(): BubbleSide = enumPref("bubble_side", BubbleSide.RIGHT)
     fun setBubbleSide(v: BubbleSide) = putEnum("bubble_side", v)
 

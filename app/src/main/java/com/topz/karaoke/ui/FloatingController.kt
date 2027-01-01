@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -78,8 +79,9 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
     fun position(): Offset {
         val maxX = (areaSize.width - contentSize.width).coerceAtLeast(0).toFloat()
         val maxY = (areaSize.height - contentSize.height).coerceAtLeast(0).toFloat()
-        val savedX = vm.floatingControllerXdp
-        val savedY = vm.floatingControllerYdp
+        // Magkahiwalay ang naka-save na puwesto ng bubble at ng panel.
+        val savedX = if (expanded) vm.floatingPanelXdp else vm.floatingControllerXdp
+        val savedY = if (expanded) vm.floatingPanelYdp else vm.floatingControllerYdp
         val x = if (savedX < 0f) {
             if (vm.bubbleSide == BubbleSide.LEFT) 0f else maxX
         } else with(density) { savedX.dp.toPx() }
@@ -90,10 +92,9 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
         val next = position() + delta
         val maxX = (areaSize.width - contentSize.width).coerceAtLeast(0).toFloat()
         val maxY = (areaSize.height - contentSize.height).coerceAtLeast(0).toFloat()
-        vm.saveFloatingControllerPosition(
-            with(density) { next.x.coerceIn(0f, maxX).toDp().value },
-            with(density) { next.y.coerceIn(0f, maxY).toDp().value }
-        )
+        val xDp = with(density) { next.x.coerceIn(0f, maxX).toDp().value }
+        val yDp = with(density) { next.y.coerceIn(0f, maxY).toDp().value }
+        if (expanded) vm.saveFloatingPanelPosition(xDp, yDp) else vm.saveFloatingControllerPosition(xDp, yDp)
     }
 
     // Kusang pagdilim ng saradong bubble kapag walang gumagalaw (tappable pa rin)
@@ -112,7 +113,7 @@ fun FloatingController(vm: KaraokeViewModel, modifier: Modifier = Modifier) {
     )
 
     // Buong area ang lalagyan para kaliwang-itaas ang (0, 0).
-    Box(modifier.fillMaxSize().onSizeChanged { areaSize = it }) {
+    Box(modifier.statusBarsPadding().fillMaxSize().onSizeChanged { areaSize = it }) {
         Box(
             Modifier
                 .align(Alignment.TopStart)
