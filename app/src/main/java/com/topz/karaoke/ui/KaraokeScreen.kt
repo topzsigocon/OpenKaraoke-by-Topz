@@ -166,7 +166,7 @@ internal fun KaraokeLyrics(
             plan.topIndex?.let { i ->
                 KaraokeLine(lyrics.lines[i], position, 1f, highlight = i == current, align = firstAlign, fontScale = fontScale, style = style)
             }
-            Spacer(Modifier.height((20 * fontScale).dp))
+            Spacer(Modifier.height(((20 + style.lineSpacingDp) * fontScale).dp))
             plan.bottomIndex?.let { i ->
                 KaraokeLine(lyrics.lines[i], position, 1f, highlight = i == current, align = secondAlign, fontScale = fontScale, style = style)
             }
@@ -175,7 +175,7 @@ internal fun KaraokeLyrics(
             // Bago magsimula, ipinapakita na ang unang linya para makapaghanda ang kumakanta.
             val index = maxOf(current, 0)
             KaraokeLine(lyrics.lines[index], position, 1f, highlight = current >= 0, align = firstAlign, fontScale = fontScale, style = style)
-            Spacer(Modifier.height((28 * fontScale).dp))
+            Spacer(Modifier.height(((28 + style.lineSpacingDp) * fontScale).dp))
             lyrics.lines.getOrNull(index + 1)?.let {
                 KaraokeLine(it, position, 0.6f, highlight = false, align = secondAlign, fontScale = fontScale, style = style)
             }
@@ -218,6 +218,8 @@ private fun KaraokeLine(
         style = TextStyle(
             fontSize = (baseSize * scale * fontScale * style.sizeScale).sp,
             fontWeight = FontWeight.Bold,
+            fontFamily = style.font.toFontFamily(),
+            letterSpacing = style.letterSpacingSp.sp,
             textAlign = align,
             shadow = style.outline.shadow()
         ),

@@ -12,13 +12,18 @@ import com.topz.karaoke.data.BubbleSize
 import com.topz.karaoke.data.HighlightColor
 import com.topz.karaoke.data.LyricsCase
 import com.topz.karaoke.data.LyricsSize
+import com.topz.karaoke.data.LyricsFont
+import androidx.compose.ui.text.font.FontFamily
 
 /** Itsura ng lyrics sa Karaoke Mode. Ang mga default ay ang kasalukuyang itsura. */
 data class KaraokeStyle(
     val sizeScale: Float = 1f,
     val highlight: Color = KColors.Gold,
     val caseMode: LyricsCase = LyricsCase.ORIGINAL,
-    val outline: LyricsOutline = LyricsOutline.MEDIUM
+    val outline: LyricsOutline = LyricsOutline.MEDIUM,
+    val font: LyricsFont = LyricsFont.DEFAULT,
+    val letterSpacingSp: Float = 0f,
+    val lineSpacingDp: Int = 0
 )
 
 fun LyricsSize.scale(): Float = when (this) {
@@ -59,4 +64,11 @@ fun LyricsOutline.shadow(): Shadow? = when (this) {
     LyricsOutline.THIN -> Shadow(Color.Black, Offset(1f, 1f), 3f)
     LyricsOutline.MEDIUM -> Shadow(Color.Black, Offset(2f, 2f), 6f)
     LyricsOutline.THICK -> Shadow(Color.Black, Offset(3f, 3f), 10f)
+}
+
+fun LyricsFont.toFontFamily(): FontFamily = when (this) {
+    LyricsFont.DEFAULT -> FontFamily.Default
+    LyricsFont.SANS_SERIF -> FontFamily.SansSerif
+    LyricsFont.SERIF -> FontFamily.Serif
+    LyricsFont.MONOSPACE -> FontFamily.Monospace
 }

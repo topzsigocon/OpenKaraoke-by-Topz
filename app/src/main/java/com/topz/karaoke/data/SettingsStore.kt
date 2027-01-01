@@ -193,6 +193,12 @@ class SettingsStore(context: Context) : SongPrefsStore {
 
     // ---- Mga dagdag na setting ----
     fun getLyricsOutline(): LyricsOutline = enumPref("lyrics_outline", LyricsOutline.MEDIUM)
+    fun getLyricsFont(): com.topz.karaoke.data.LyricsFont = enumPref("lyrics_font", com.topz.karaoke.data.LyricsFont.DEFAULT)
+    fun setLyricsFont(v: com.topz.karaoke.data.LyricsFont) = putEnum("lyrics_font", v)
+    fun getLyricsLetterSpacing(): Float = prefs.getFloat("lyrics_letter_spacing", 0f)
+    fun setLyricsLetterSpacing(v: Float) { prefs.edit().putFloat("lyrics_letter_spacing", v.coerceIn(-1f, 4f)).apply() }
+    fun getLyricsLineSpacing(): Int = prefs.getInt("lyrics_line_spacing", 0).coerceIn(0, 40)
+    fun setLyricsLineSpacing(v: Int) { prefs.edit().putInt("lyrics_line_spacing", v.coerceIn(0, 40)).apply() }
     fun setLyricsOutline(v: LyricsOutline) = putEnum("lyrics_outline", v)
 
     fun getRepeatMode(): RepeatMode = enumPref("repeat_mode", RepeatMode.OFF)

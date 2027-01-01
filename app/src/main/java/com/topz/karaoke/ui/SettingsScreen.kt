@@ -54,6 +54,7 @@ import com.topz.karaoke.data.HighlightColor
 import com.topz.karaoke.data.KaraokeLayout
 import com.topz.karaoke.data.LyricsAlignment
 import com.topz.karaoke.data.LyricsCase
+import com.topz.karaoke.data.LyricsFont
 import com.topz.karaoke.data.LyricsOutline
 import com.topz.karaoke.data.LyricsPosition
 import com.topz.karaoke.data.LyricsSize
@@ -155,7 +156,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                         ) {
                             // Nakapirmi ang preview habang ini-scroll ang mga option ng lyrics.
                             if (current == 3) {
-                                KaraokePreview(vm.karaokeLayout, vm.lyricsPosition, vm.lyricsAlignment, vm.karaokeStyle, 110.dp)
+                                KaraokePreview(vm.karaokeLayout, vm.lyricsPosition, vm.lyricsAlignment, vm.karaokeStyle, 130.dp)
                                 Spacer(Modifier.height(10.dp))
                             }
                             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -470,6 +471,27 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
         selected = vm.lyricsSize,
         onSelect = { vm.chooseLyricsSize(it) }
     )
+    Spacer(Modifier.height(8.dp))
+
+    ChoiceRow(
+        title = uiText(vm.appLanguage, "Font family", "Uri ng font"),
+        options = listOf(
+            LyricsFont.DEFAULT to "Default",
+            LyricsFont.SANS_SERIF to "Sans",
+            LyricsFont.SERIF to "Serif",
+            LyricsFont.MONOSPACE to "Mono"
+        ),
+        selected = vm.lyricsFont,
+        onSelect = { vm.chooseLyricsFont(it) }
+    )
+    Hint(uiText(vm.appLanguage, "Default keeps the original appearance.", "Pinananatili ng Default ang dating itsura."))
+    Spacer(Modifier.height(8.dp))
+
+    Text(uiText(vm.appLanguage, "Letter spacing: ${String.format(java.util.Locale.US, "%.1f", vm.lyricsLetterSpacing)}", "Agwat ng mga letra: ${String.format(java.util.Locale.US, "%.1f", vm.lyricsLetterSpacing)}"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Slider(value = vm.lyricsLetterSpacing, onValueChange = { vm.changeLyricsLetterSpacing(it) }, valueRange = -1f..4f, steps = 9, colors = sliderColors())
+    Text(uiText(vm.appLanguage, "Line spacing: ${vm.lyricsLineSpacing} dp", "Agwat ng mga linya: ${vm.lyricsLineSpacing} dp"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Slider(value = vm.lyricsLineSpacing.toFloat(), onValueChange = { vm.changeLyricsLineSpacing(it.roundToInt()) }, valueRange = 0f..40f, colors = sliderColors())
+    Hint(uiText(vm.appLanguage, "These spacing controls affect the gap between letters and displayed lyric lines.", "Ina-adjust nito ang pagitan ng mga letra at pagitan ng mga ipinapakitang linya."))
     Spacer(Modifier.height(8.dp))
 
     ColorChoiceRow(vm.appLanguage, vm.highlightColor) { vm.chooseHighlightColor(it) }

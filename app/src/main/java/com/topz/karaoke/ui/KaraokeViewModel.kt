@@ -5,6 +5,7 @@ import com.topz.karaoke.data.SongSort
 import com.topz.karaoke.data.RepeatMode
 import com.topz.karaoke.data.OrientationLock
 import com.topz.karaoke.data.LyricsOutline
+import com.topz.karaoke.data.LyricsFont
 import com.topz.karaoke.data.BackupManager
 import android.app.Application
 import android.media.AudioManager
@@ -126,6 +127,12 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var lyricsOutline by mutableStateOf(settings.getLyricsOutline())
         private set
+    var lyricsFont by mutableStateOf(settings.getLyricsFont())
+        private set
+    var lyricsLetterSpacing by mutableStateOf(settings.getLyricsLetterSpacing())
+        private set
+    var lyricsLineSpacing by mutableStateOf(settings.getLyricsLineSpacing())
+        private set
     var repeatMode by mutableStateOf(settings.getRepeatMode())
         private set
     var orientationLock by mutableStateOf(settings.getOrientationLock())
@@ -168,7 +175,7 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         get() = videoEnabled && performanceMode != PerformanceMode.ECONOMY
 
     val karaokeStyle: KaraokeStyle
-        get() = KaraokeStyle(lyricsSize.scale(), highlightColor.toColor(), lyricsCase, lyricsOutline)
+        get() = KaraokeStyle(lyricsSize.scale(), highlightColor.toColor(), lyricsCase, lyricsOutline, lyricsFont, lyricsLetterSpacing, lyricsLineSpacing)
 
     /** Piniling charset ng lyrics; null = awtomatiko. */
     fun lyricsCharset(): Charset? =
@@ -409,6 +416,22 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     fun chooseLyricsOutline(value: LyricsOutline) {
         lyricsOutline = value
         settings.setLyricsOutline(value)
+    }
+
+    fun chooseLyricsFont(value: LyricsFont) {
+        lyricsFont = value
+        settings.setLyricsFont(value)
+    }
+
+    fun changeLyricsLetterSpacing(value: Float) {
+        // Tig-0.5 ang hakbang para madaling maibalik sa 0.0
+        lyricsLetterSpacing = kotlin.math.round(value.coerceIn(-1f, 4f) * 2f) / 2f
+        settings.setLyricsLetterSpacing(lyricsLetterSpacing)
+    }
+
+    fun changeLyricsLineSpacing(value: Int) {
+        lyricsLineSpacing = value.coerceIn(0, 40)
+        settings.setLyricsLineSpacing(lyricsLineSpacing)
     }
 
     fun chooseRepeatMode(value: RepeatMode) {

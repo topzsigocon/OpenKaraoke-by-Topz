@@ -40,3 +40,6 @@ enum class OrientationLock { AUTO, LANDSCAPE, PORTRAIT }
 
 /** Pag-uuri ng Library. */
 enum class SongSort { NUMBER, TITLE, ARTIST }
+
+/** Font family for karaoke lyrics. DEFAULT preserves the existing appearance. */
+enum class LyricsFont { DEFAULT, SANS_SERIF, SERIF, MONOSPACE }
