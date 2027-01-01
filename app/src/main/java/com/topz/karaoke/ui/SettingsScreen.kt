@@ -174,7 +174,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                             uiText(vm.appLanguage, "Settings", "Mga Setting"),
                             color = KColors.Gold,
                             fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.headlineSmall
+                            style = MaterialTheme.typography.titleLarge
                         )
                         Hint(uiText(vm.appLanguage, "Choose a category to manage your karaoke experience.", "Pumili ng kategorya para ayusin ang iyong karaoke experience."))
                         categories.forEachIndexed { index, item ->
@@ -284,13 +284,13 @@ private fun GeneralSettings(vm: KaraokeViewModel) {
         uiText(vm.appLanguage, "Back up settings, favorites, history, and queue. ZIP is the existing full backup; TXT is a portable text backup of the same saved entries and settings.", "I-backup ang settings, favorites, history, at queue. Ang ZIP ang dating full backup; ang TXT ay portable text backup ng parehong entries at settings.")
     )
     Spacer(Modifier.height(8.dp))
-    Text(uiText(vm.appLanguage, "ZIP backup", "ZIP backup"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(vm.appLanguage, "ZIP backup", "ZIP backup"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { vm.backupNow() }) { Text(uiText(vm.appLanguage, "Back up ZIP", "I-backup bilang ZIP")) }
         OutlinedButton(onClick = { vm.restoreBackup() }) { Text(uiText(vm.appLanguage, "Restore ZIP", "I-restore ang ZIP")) }
     }
     Spacer(Modifier.height(8.dp))
-    Text(uiText(vm.appLanguage, "TXT entries backup", "TXT backup ng entries"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(vm.appLanguage, "TXT entries backup", "TXT backup ng entries"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { vm.backupNowTxt() }) { Text(uiText(vm.appLanguage, "Export TXT", "I-export ang TXT")) }
         OutlinedButton(onClick = { vm.restoreBackupTxt() }) { Text(uiText(vm.appLanguage, "Import TXT", "I-import ang TXT")) }
@@ -349,7 +349,7 @@ private fun LibrarySettings(vm: KaraokeViewModel, onPickFolder: (FileKind) -> Un
     }
     Spacer(Modifier.height(16.dp))
 
-    Text(uiText(vm.appLanguage, "Lyrics encoding", "Encoding ng lyrics"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(vm.appLanguage, "Lyrics encoding", "Encoding ng lyrics"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     var menu by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
@@ -372,7 +372,7 @@ private fun DisplaySettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(uiText(vm.appLanguage, "Background video", "Video sa background"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text(uiText(vm.appLanguage, "Background video", "Video sa background"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                 Text(
                     if (vm.videoFiles.isEmpty()) {
                         uiText(vm.appLanguage, "No videos found in the video folder.", "Walang video na nakita sa video folder.")
@@ -385,7 +385,7 @@ private fun DisplaySettings(vm: KaraokeViewModel) {
             }
             Switch(checked = vm.videoEnabled, onCheckedChange = { vm.toggleVideo() })
         }
-    Text(uiText(vm.appLanguage, "Video dim: ${vm.videoDimPercent}%", "Dilim ng video: ${vm.videoDimPercent}%"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(vm.appLanguage, "Video dim: ${vm.videoDimPercent}%", "Dilim ng video: ${vm.videoDimPercent}%"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Slider(
         value = vm.videoDimPercent.toFloat(),
         onValueChange = { vm.changeVideoDim(it.roundToInt()) },
@@ -419,7 +419,7 @@ private fun DisplaySettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(16.dp))
 
     Spacer(Modifier.height(16.dp))
-        Text(uiText(vm.appLanguage, "Pre-song countdown", "Pahinga bago magsimula ang kanta"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+        Text(uiText(vm.appLanguage, "Pre-song countdown", "Pahinga bago magsimula ang kanta"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { vm.changeIntroSeconds(-1) }) { Text("−") }
             Text(
@@ -437,7 +437,7 @@ private fun DisplaySettings(vm: KaraokeViewModel) {
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(uiText(vm.appLanguage, "Automatic Karaoke Mode", "Automatic Karaoke Mode"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+                Text(uiText(vm.appLanguage, "Automatic Karaoke Mode", "Automatic Karaoke Mode"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
                 Text(
                     uiText(vm.appLanguage, "Automatically enter Karaoke Mode when a song starts, including the countdown and title card.", "Automatic na papasok sa Karaoke Mode kapag nag-start ang song, kasama ang countdown at title card."),
                     color = KColors.CreamDim,
@@ -561,7 +561,7 @@ private fun AudioSettings(vm: KaraokeViewModel) {
     Spacer(Modifier.height(16.dp))
     SectionTitle(uiText(vm.appLanguage, "Volume and performance", "Lakas at performance"))
     Spacer(Modifier.height(8.dp))
-    Text(uiText(vm.appLanguage, "Output gain: ${"%.1f".format(vm.masterGainDb)} dB", "Lakas ng tunog (gain): ${"%.1f".format(vm.masterGainDb)} dB"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(vm.appLanguage, "Output gain: ${"%.1f".format(vm.masterGainDb)} dB", "Lakas ng tunog (gain): ${"%.1f".format(vm.masterGainDb)} dB"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Slider(
         value = vm.masterGainDb,
         onValueChange = { vm.changeMasterGain(it) },
@@ -592,7 +592,7 @@ private fun AudioSettings(vm: KaraokeViewModel) {
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(uiText(vm.appLanguage, "Mute melody by default", "I-mute ang melody by default"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+            Text(uiText(vm.appLanguage, "Mute melody by default", "I-mute ang melody by default"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             Hint(uiText(vm.appLanguage, "Applies to songs without saved settings. You can still change it per song.", "Para sa songs na walang saved settings. Puwede pa ring baguhin per song."))
         }
         Switch(checked = vm.muteMelodyDefault, onCheckedChange = { vm.toggleMuteMelodyDefault() })
@@ -653,7 +653,7 @@ private fun ControllerSettings(vm: KaraokeViewModel) {
     )
     Spacer(Modifier.height(8.dp))
 
-    Text(uiText(vm.appLanguage, "Opacity: ${vm.bubbleOpacityPercent}%", "Linaw: ${vm.bubbleOpacityPercent}%"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(vm.appLanguage, "Opacity: ${vm.bubbleOpacityPercent}%", "Linaw: ${vm.bubbleOpacityPercent}%"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Slider(
         value = vm.bubbleOpacityPercent.toFloat(),
         onValueChange = { vm.changeBubbleOpacity(it.roundToInt()) },
@@ -687,7 +687,8 @@ private fun ControllerSettings(vm: KaraokeViewModel) {
             Text(
                 uiText(vm.appLanguage, "Use side-by-side controller layout", "Gamitin ang magkatabing controller layout"),
                 color = KColors.Cream,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleSmall
             )
             Hint(uiText(vm.appLanguage, "Adds Number, Search, and Controls tabs in a wider panel. Search includes its own on-screen QWERTY keyboard.", "Nagdadagdag ng Number, Search, at Controls tabs sa mas malapad na panel. May sariling QWERTY keyboard ang Search."))
         }
@@ -697,7 +698,8 @@ private fun ControllerSettings(vm: KaraokeViewModel) {
     Text(
         uiText(vm.appLanguage, "Panel background opacity: ${vm.compactControllerOpacityPercent}%", "Opacity ng background ng panel: ${vm.compactControllerOpacityPercent}%"),
         color = KColors.Cream,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleSmall
     )
     Slider(
         value = vm.compactControllerOpacityPercent.toFloat(),
@@ -712,7 +714,7 @@ private fun ControllerSettings(vm: KaraokeViewModel) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    Text(text, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable
@@ -737,7 +739,7 @@ private fun FolderCard(
             .background(KColors.NavySurface)
             .padding(16.dp)
     ) {
-        Text(label, color = KColors.Cream, fontWeight = FontWeight.Bold)
+        Text(label, color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
         Text(path, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
         Text(count, color = KColors.Gold, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
@@ -768,7 +770,7 @@ internal fun SoundFontRow(name: String, selected: Boolean, onClick: () -> Unit) 
 
 @Composable
 internal fun <T> ChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    Text(title, color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(title, color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(4.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((value, label) in options) {
@@ -836,7 +838,7 @@ private fun sliderColors() = SliderDefaults.colors(
 /** Mga button na may mismong kulay ng highlight; ang napili ay may puting gilid. */
 @Composable
 private fun ColorChoiceRow(language: String, selected: HighlightColor, onSelect: (HighlightColor) -> Unit) {
-    Text(uiText(language, "Highlight color", "Kulay ng highlight"), color = KColors.Cream, fontWeight = FontWeight.Bold)
+    Text(uiText(language, "Highlight color", "Kulay ng highlight"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(4.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (color in HighlightColor.values()) {
@@ -870,7 +872,7 @@ private fun ColorChoiceRow(language: String, selected: HighlightColor, onSelect:
 private fun MoreSwitch(title: String, description: String?, checked: Boolean, onToggle: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = KColors.Cream, fontWeight = FontWeight.Bold)
+            Text(title, color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
             if (description != null) Hint(description)
         }
         Switch(checked = checked, onCheckedChange = { onToggle() })
