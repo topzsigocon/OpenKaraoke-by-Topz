@@ -1,5 +1,13 @@
 package com.topz.karaoke.ui
 
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -163,6 +171,11 @@ internal fun KaraokeLyrics(
     val opposing = alignment == LyricsAlignment.OPPOSING
     val firstAlign = if (opposing) TextAlign.Start else TextAlign.Center
     val secondAlign = if (opposing) TextAlign.End else TextAlign.Center
+    fun lineEnd(i: Int): Long? = lyrics.lines.getOrNull(i + 1)?.startMs
+    // 0..1: gaano na kalapit ang turn ng susunod na linya (huling 1.5 segundo).
+    fun approach(i: Int): Float =
+        if (!style.smooth || i != current + 1) 0f
+        else (1f - (lyrics.lines[i].startMs - position) / 1500f).coerceIn(0f, 1f)
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (layout == KaraokeLayout.TWO_LINE) {
@@ -171,26 +184,29 @@ internal fun KaraokeLyrics(
             // Relatibo sa default (60%), kaya magkasinlaki ang dalawang linya hangga't hindi ginagalaw.
             val otherScale = style.upcomingScale / 0.6f
             plan.topIndex?.let { i ->
-                KaraokeLine(lyrics.lines[i], position, if (i == current) style.currentScale else otherScale, highlight = i == current, align = firstAlign, fontScale = fontScale, style = style)
+                KaraokeLine(lyrics.lines[i], position, if (i == current) style.currentScale else otherScale, highlight = i == current, endMs = lineEnd(i), approach = approach(i), grow = style.currentScale / otherScale, align = firstAlign, fontScale = fontScale, style = style)
             }
             Spacer(Modifier.height(((20 + style.lineSpacingDp) * fontScale).dp))
             plan.bottomIndex?.let { i ->
-                KaraokeLine(lyrics.lines[i], position, if (i == current) style.currentScale else otherScale, highlight = i == current, align = secondAlign, fontScale = fontScale, style = style)
+                KaraokeLine(lyrics.lines[i], position, if (i == current) style.currentScale else otherScale, highlight = i == current, endMs = lineEnd(i), approach = approach(i), grow = style.currentScale / otherScale, align = secondAlign, fontScale = fontScale, style = style)
             }
         } else {
             // Default: kasalukuyang linya, at ang susunod na mas maliit sa ibaba.
             // Bago magsimula, ipinapakita na ang unang linya para makapaghanda ang kumakanta.
             val index = maxOf(current, 0)
-            KaraokeLine(lyrics.lines[index], position, style.currentScale, highlight = current >= 0, align = firstAlign, fontScale = fontScale, style = style)
+            KaraokeLine(lyrics.lines[index], position, style.currentScale, highlight = current >= 0, endMs = lineEnd(index), approach = approach(index), grow = style.currentScale / style.upcomingScale, align = firstAlign, fontScale = fontScale, style = style)
             Spacer(Modifier.height(((28 + style.lineSpacingDp) * fontScale).dp))
             lyrics.lines.getOrNull(index + 1)?.let {
-                KaraokeLine(it, position, style.upcomingScale, highlight = false, align = secondAlign, fontScale = fontScale, style = style)
+                KaraokeLine(it, position, style.upcomingScale, highlight = false, approach = approach(index + 1), grow = style.currentScale / style.upcomingScale, align = secondAlign, fontScale = fontScale, style = style)
             }
         }
     }
 }
 
-/** Buong linya na laging nakikita. Ang mga salitang nakanta na ay ginto; ang iba ay puti. */
+/**
+ * Buong linya na laging nakikita. Kapag naka-on ang smooth effects, napupuno ang bawat salita
+ * mula kaliwa pakanan, at dahan-dahang lumilinaw at lumalaki ang susunod na linya.
+ */
 @Composable
 private fun KaraokeLine(
     line: LyricLine,
@@ -199,7 +215,10 @@ private fun KaraokeLine(
     highlight: Boolean,
     align: TextAlign = TextAlign.Center,
     fontScale: Float = 1f,
-    style: KaraokeStyle = KaraokeStyle()
+    style: KaraokeStyle = KaraokeStyle(),
+    endMs: Long? = null,
+    approach: Float = 0f,
+    grow: Float = 1f
 ) {
     val chars = line.text.length
     val baseSize = when {
@@ -208,34 +227,85 @@ private fun KaraokeLine(
         else -> 26f
     }
     var wordStart = true
-    // Kapag kapareho ng highlight ang kulay ng hindi pa nakakanta, hindi makikita ang pag-usad
-    // bawat salita (buong linya ang magmumukhang naka-highlight), kaya puti ang gagamitin.
+    // Kapag kapareho ng highlight ang kulay ng hindi pa nakakanta, puti ang gagamitin.
     val unsung = if (style.currentTextColor == style.highlight) Color.White else style.currentTextColor
     val waiting = if (style.upcomingTextColor == style.highlight) Color.White else style.upcomingTextColor
+    val waitingAlpha = style.upcomingOpacity + (1f - style.upcomingOpacity) * approach
+    val glow = if (style.shadowColor == Color.Black) style.highlight else style.shadowColor
+    // Bilang ng karakter na napuno na (may bahagi para sa salitang kinakanta).
+    var filled = 0f
     val text = buildAnnotatedString {
-        for (w in line.words) {
-            val color = when {
-                !highlight -> waiting.copy(alpha = style.upcomingOpacity)
-                position >= w.timeMs -> style.highlight
-                else -> unsung
-            }
+        line.words.forEachIndexed { i, w ->
             val shown = LyricText.format(w.text, style.caseMode, wordStart)
             wordStart = w.text.isEmpty() || w.text.last().isWhitespace()
-            withStyle(SpanStyle(color = color)) { append(shown) }
+            // Tantiya ng haba ng salita: hanggang sa susunod na salita, hindi lalampas sa 3 segundo.
+            val end = minOf(line.words.getOrNull(i + 1)?.timeMs ?: endMs ?: (w.timeMs + 1000L), w.timeMs + 3000L)
+            val progress = when {
+                !highlight || position < w.timeMs -> 0f
+                end <= w.timeMs -> 1f
+                else -> ((position - w.timeMs).toFloat() / (end - w.timeMs)).coerceIn(0f, 1f)
+            }
+            if (progress > 0f) filled = length + shown.trimEnd().length * progress
+            val singing = style.smooth && progress > 0f && progress < 1f
+            val color = when {
+                !highlight -> waiting.copy(alpha = waitingAlpha)
+                !style.smooth && position >= w.timeMs -> style.highlight
+                else -> unsung
+            }
+            withStyle(SpanStyle(color = color, shadow = if (singing) Shadow(glow, Offset.Zero, 28f) else null)) {
+                append(shown)
+            }
         }
     }
-    Text(
-        text = text,
-        style = TextStyle(
-            fontSize = (baseSize * scale * fontScale * style.sizeScale).sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = style.font.toFontFamily(),
-            letterSpacing = style.letterSpacingSp.sp,
-            textAlign = align,
-            shadow = style.outline.shadow(style.shadowColor)
-        ),
-        modifier = Modifier.fillMaxWidth()
+    val textStyle = TextStyle(
+        fontSize = (baseSize * scale * fontScale * style.sizeScale).sp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = style.font.toFontFamily(),
+        letterSpacing = style.letterSpacingSp.sp,
+        textAlign = align,
+        shadow = style.outline.shadow(style.shadowColor)
     )
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    Box(
+        Modifier.fillMaxWidth().graphicsLayer {
+            val l = layout
+            if (approach > 0f && l != null && l.lineCount > 0) {
+                val widest = (0 until l.lineCount).maxOf { l.getLineRight(it) - l.getLineLeft(it) }
+                // Huwag lalampas sa lapad ng screen, at hanggang 35% lang ang paglaki.
+                val max = minOf(grow, 1.35f, size.width / widest.coerceAtLeast(1f)).coerceAtLeast(1f)
+                val s = 1f + (max - 1f) * approach
+                scaleX = s
+                scaleY = s
+                transformOrigin = TransformOrigin(
+                    when (align) { TextAlign.Start -> 0f; TextAlign.End -> 1f; else -> 0.5f }, 0f
+                )
+            }
+        }
+    ) {
+        Text(text = text, style = textStyle, modifier = Modifier.fillMaxWidth(), onTextLayout = { layout = it })
+        if (style.smooth && filled > 0f) {
+            // Kopya sa kulay ng highlight, ipinapakita lang hanggang sa napuno na.
+            Text(
+                text = text.text,
+                style = textStyle.copy(color = style.highlight, shadow = null),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clearAndSetSemantics { }
+                    .drawWithContent {
+                        val l = layout ?: return@drawWithContent
+                        val length = l.layoutInput.text.length
+                        val full = filled.toInt().coerceIn(0, length)
+                        val path = if (full > 0) l.getPathForRange(0, full) else Path()
+                        val part = filled - full
+                        if (part > 0f && full < length) {
+                            val box = l.getBoundingBox(full)
+                            path.addRect(Rect(box.left, box.top, box.left + box.width * part, box.bottom))
+                        }
+                        clipPath(path) { this@drawWithContent.drawContent() }
+                    }
+            )
+        }
+    }
 }
 
 @Composable

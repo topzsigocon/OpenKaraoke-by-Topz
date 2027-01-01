@@ -503,6 +503,12 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
 
     ColorChoiceRow(vm.appLanguage, vm.highlightColor) { vm.chooseHighlightColor(it) }
     Spacer(Modifier.height(12.dp))
+    MoreSwitch(
+        uiText(vm.appLanguage, "Smooth effects", "Smooth na effects"),
+        uiText(vm.appLanguage, "Words fill as they are sung, the current word glows, and the next line eases in.", "Napupuno ang salita habang kinakanta, umiilaw ang kasalukuyang salita, at dahan-dahang pumapasok ang susunod na linya."),
+        vm.smoothLyrics
+    ) { vm.toggleSmoothLyrics() }
+    Spacer(Modifier.height(12.dp))
     SectionTitle(uiText(vm.appLanguage, "Current line styling", "Itsura ng kasalukuyang linya"))
     LyricsTextColorRow(vm.appLanguage, "Not-yet-sung color", "Kulay ng hindi pa nakakanta", vm.currentLyricsTextColor) { vm.chooseCurrentLyricsTextColor(it) }
     Hint(uiText(vm.appLanguage, "A color that matches the highlight color is shown as white, so word-by-word progress stays visible.", "Puti ang ipapakita kapag kapareho ng highlight color, para kita pa rin ang pag-usad bawat salita."))
@@ -913,9 +919,14 @@ private fun LyricsTextColorRow(language: String, englishTitle: String, taglishTi
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         for (choice in LyricsTextColor.values()) {
             val color = choice.toLyricsColor()
-            Box(Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(color)
-                .border(if (choice == selected) 3.dp else 1.dp, if (choice == selected) KColors.Gold else KColors.CreamDim, RoundedCornerShape(8.dp))
-                .clickable { onSelect(choice) })
+            val picked = choice == selected
+            Box(Modifier.weight(1f).height(38.dp)
+                .border(if (picked) 3.dp else 0.dp, if (picked) Color.White else Color.Transparent, RoundedCornerShape(11.dp))
+                .clickable { onSelect(choice) }
+                .padding(if (picked) 5.dp else 2.dp)
+                .clip(RoundedCornerShape(7.dp))
+                .background(color)
+                .border(1.dp, KColors.CreamDim, RoundedCornerShape(7.dp)))
         }
     }
     Text(uiText(language, "White · Warm · Cyan · Pink · Green · Gold · Black", "Puti · Warm · Cyan · Pink · Berde · Ginto · Itim"), color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)

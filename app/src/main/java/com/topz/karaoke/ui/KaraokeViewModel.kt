@@ -192,9 +192,16 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         CustomLyricsFont.load(app)
     }
 
+    var smoothLyrics by mutableStateOf(settings.getSmoothLyrics())
+        private set
+    fun toggleSmoothLyrics() {
+        smoothLyrics = !smoothLyrics
+        settings.setSmoothLyrics(smoothLyrics)
+    }
+
     val karaokeStyle: KaraokeStyle
         get() = KaraokeStyle(lyricsSize.scale(), highlightColor.toColor(), lyricsCase, lyricsOutline, lyricsFont, lyricsLetterSpacing, lyricsLineSpacing,
-            currentLyricsTextColor.toLyricsColor(), upcomingLyricsTextColor.toLyricsColor(), currentLyricsScale, upcomingLyricsScale, upcomingLyricsOpacity, lyricsShadowColor.toLyricsColor())
+            currentLyricsTextColor.toLyricsColor(), upcomingLyricsTextColor.toLyricsColor(), currentLyricsScale, upcomingLyricsScale, upcomingLyricsOpacity, lyricsShadowColor.toLyricsColor(), smoothLyrics)
 
     /** Piniling charset ng lyrics; null = awtomatiko. */
     fun lyricsCharset(): Charset? =

@@ -201,6 +201,8 @@ class SettingsStore(context: Context) : SongPrefsStore {
     fun setLyricsVerticalOffset(v: Int) { prefs.edit().putInt("lyrics_vertical_offset", v).apply() }
     fun getCustomFontName(): String? = prefs.getString("custom_font_name", null)
     fun setCustomFontName(v: String) { prefs.edit().putString("custom_font_name", v).apply() }
+    fun getSmoothLyrics(): Boolean = prefs.getBoolean("smooth_lyrics", true)
+    fun setSmoothLyrics(v: Boolean) { prefs.edit().putBoolean("smooth_lyrics", v).apply() }
     fun getLyricsLineSpacing(): Int = prefs.getInt("lyrics_line_spacing", 0).coerceIn(0, 40)
     fun setLyricsLineSpacing(v: Int) { prefs.edit().putInt("lyrics_line_spacing", v.coerceIn(0, 40)).apply() }
     fun setLyricsOutline(v: LyricsOutline) = putEnum("lyrics_outline", v)
