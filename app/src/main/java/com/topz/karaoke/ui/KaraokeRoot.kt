@@ -1,5 +1,10 @@
 package com.topz.karaoke.ui
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRail
 import com.topz.karaoke.data.OrientationLock
 import android.content.pm.ActivityInfo
 import android.app.Activity
@@ -107,19 +112,23 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         return
     }
 
+    // Sa landscape: walang header, at nasa kaliwa ang navigation para mas mataas ang laman.
+    val configuration = LocalConfiguration.current
+    val landscape = configuration.screenWidthDp > configuration.screenHeightDp
+    val items = listOf(
+        "🎵" to uiText(vm.appLanguage, "Library", "Mga Kanta"),
+        "📋" to uiText(vm.appLanguage, "Queue (${vm.queue.size})", "Queue (${vm.queue.size})"),
+        "⚙️" to uiText(vm.appLanguage, "Settings", "Mga Setting")
+    )
+
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { AppHeader() },
+            topBar = { if (!landscape) AppHeader() },
             bottomBar = {
                 Column {
                     NowPlayingBar(vm) { player.song?.let { openSong = it } }
-                    NavigationBar(containerColor = KColors.NavySurface) {
-                        val items = listOf(
-                            "🎵" to uiText(vm.appLanguage, "Library", "Mga Kanta"),
-                            "📋" to uiText(vm.appLanguage, "Queue (${vm.queue.size})", "Queue (${vm.queue.size})"),
-                            "⚙️" to uiText(vm.appLanguage, "Settings", "Mga Setting")
-                        )
+                    if (!landscape) NavigationBar(containerColor = KColors.NavySurface) {
                         items.forEachIndexed { i, item ->
                             NavigationBarItem(
                                 selected = tab == i,
@@ -135,7 +144,23 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                 }
             }
         ) { inner ->
-            Box(Modifier.padding(inner).fillMaxSize()) {
+            Row(Modifier.padding(inner).fillMaxSize()) {
+            if (landscape) {
+                NavigationRail(containerColor = KColors.NavySurface, windowInsets = WindowInsets(0, 0, 0, 0)) {
+                    items.forEachIndexed { i, item ->
+                        NavigationRailItem(
+                            selected = tab == i,
+                            onClick = {
+                                tab = i
+                                openSong = null
+                            },
+                            icon = { Text(item.first) },
+                            label = { Text(item.second) }
+                        )
+                    }
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxHeight()) {
                 val opened = openSong
                 if (opened != null) {
                     LyricsScreen(song = opened, vm = vm, onBack = { openSong = null })
@@ -152,6 +177,7 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                     }
                 }
             }
+            }
         }
 
         // Floating controller: nasa ibabaw ng lahat ng screen, puwedeng hilahin.
@@ -161,7 +187,7 @@ fun KaraokeRoot(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                 .align(vm.bubbleSide.alignment())
                 .navigationBarsPadding()
                 .imePadding()
-                .padding(start = 16.dp, end = 16.dp, bottom = if (barVisible) 156.dp else 96.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = (if (barVisible) 76.dp else 16.dp) + (if (landscape) 0.dp else 80.dp))
         )
     }
 }

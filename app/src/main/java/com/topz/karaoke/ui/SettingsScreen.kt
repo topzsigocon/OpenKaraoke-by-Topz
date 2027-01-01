@@ -1,5 +1,10 @@
 package com.topz.karaoke.ui
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.Icon
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.key
 import androidx.compose.foundation.background
@@ -113,7 +118,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
         }
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val wide = maxWidth >= 680.dp
+            val wide = maxWidth >= 560.dp
             if (wide) {
                 // Sa sidebar layout, General ang nakapili kapag wala pang pinili.
                 val current = selected.coerceAtLeast(0)
@@ -123,7 +128,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(
-                        Modifier.widthIn(min = 190.dp, max = 245.dp)
+                        Modifier.width(210.dp)
                             .fillMaxHeight()
                             .clip(RoundedCornerShape(18.dp))
                             .background(KColors.NavySurface)
@@ -131,17 +136,10 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                             .padding(10.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            uiText(vm.appLanguage, "SETTINGS", "MGA SETTING"),
-                            color = KColors.CreamDim,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                        )
                         categories.forEachIndexed { index, item ->
                             SettingsNavigationItem(
                                 title = item.first,
-                                subtitle = item.second,
+                                icon = SettingsCategoryIcons[index],
                                 selected = current == index,
                                 onClick = { selected = index }
                             )
@@ -153,14 +151,17 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                             Modifier.weight(1f).fillMaxHeight()
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(KColors.NavySurface.copy(alpha = 0.42f))
-                                .verticalScroll(rememberScrollState())
-                                .padding(16.dp)
+                                .padding(12.dp)
                         ) {
-                            Text(categories[current].first, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
-                            Hint(categories[current].second)
-                            Spacer(Modifier.height(16.dp))
-                            categoryContent(current)
-                            Spacer(Modifier.height(96.dp))
+                            // Nakapirmi ang preview habang ini-scroll ang mga option ng lyrics.
+                            if (current == 3) {
+                                KaraokePreview(vm.karaokeLayout, vm.lyricsPosition, vm.lyricsAlignment, vm.karaokeStyle, 110.dp)
+                                Spacer(Modifier.height(10.dp))
+                            }
+                            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                                if (current == 3) LyricsSettings(vm, showPreview = false) else categoryContent(current)
+                                Spacer(Modifier.height(24.dp))
+                            }
                         }
                     }
                 }
@@ -178,7 +179,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
                         )
                         Hint(uiText(vm.appLanguage, "Choose a category to manage your karaoke experience.", "Pumili ng kategorya para ayusin ang iyong karaoke experience."))
                         categories.forEachIndexed { index, item ->
-                            SettingsCategoryCard(item.first, item.second) { selected = index }
+                            SettingsCategoryCard(item.first, item.second, SettingsCategoryIcons[index]) { selected = index }
                         }
                         Spacer(Modifier.height(96.dp))
                     }
@@ -218,7 +219,7 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
 }
 
 @Composable
-private fun SettingsCategoryCard(title: String, subtitle: String, onClick: () -> Unit) {
+private fun SettingsCategoryCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
@@ -233,7 +234,7 @@ private fun SettingsCategoryCard(title: String, subtitle: String, onClick: () ->
                 .background(KColors.Gold.copy(alpha = 0.13f))
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
-            Text("›", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+            Icon(icon, contentDescription = null, tint = KColors.Gold, modifier = Modifier.size(24.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(title, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
@@ -243,16 +244,19 @@ private fun SettingsCategoryCard(title: String, subtitle: String, onClick: () ->
 }
 
 @Composable
-private fun SettingsNavigationItem(title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
-    Column(
+private fun SettingsNavigationItem(title: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
+    val color = if (selected) KColors.Gold else KColors.Cream
+    Row(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) KColors.Gold.copy(alpha = 0.13f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 12.dp)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(title, color = if (selected) KColors.Gold else KColors.Cream, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+        Text(title, color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     }
 }
 
@@ -450,9 +454,11 @@ private fun DisplaySettings(vm: KaraokeViewModel) {
 }
 
 @Composable
-private fun LyricsSettings(vm: KaraokeViewModel) {
+private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
+    if (showPreview) {
         KaraokePreview(vm.karaokeLayout, vm.lyricsPosition, vm.lyricsAlignment, vm.karaokeStyle)
         Spacer(Modifier.height(12.dp))
+    }
     ChoiceRow(
         title = uiText(vm.appLanguage, "Text size", "Laki ng letra"),
         options = listOf(
@@ -787,7 +793,8 @@ internal fun <T> ChoiceRow(title: String, options: List<Pair<T, String>>, select
                 Text(
                     label,
                     color = if (isSelected) KColors.Navy else KColors.Cream,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }
@@ -801,7 +808,8 @@ private fun KaraokePreview(
     layout: KaraokeLayout,
     position: LyricsPosition,
     alignment: LyricsAlignment,
-    style: KaraokeStyle
+    style: KaraokeStyle,
+    height: Dp = 150.dp
 ) {
     val sample = remember {
         Lyrics(
@@ -818,7 +826,7 @@ private fun KaraokePreview(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(150.dp)
+            .height(height)
             .clip(RoundedCornerShape(12.dp))
             .background(Brush.verticalGradient(listOf(KColors.Navy, KColors.NavyLight)))
             .padding(12.dp),
@@ -861,7 +869,7 @@ private fun ColorChoiceRow(language: String, selected: HighlightColor, onSelect:
                     HighlightColor.PINK -> uiText(language, "Pink", "Pink")
                     HighlightColor.GREEN -> uiText(language, "Green", "Berde")
                 }
-                Text(colorName, color = KColors.Navy, fontWeight = FontWeight.Bold)
+                Text(colorName, color = KColors.Navy, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
             }
         }
     }
