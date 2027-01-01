@@ -16,6 +16,11 @@ import androidx.activity.viewModels
 import com.topz.karaoke.ui.KaraokeRoot
 import com.topz.karaoke.ui.KaraokeTheme
 import com.topz.karaoke.ui.KaraokeViewModel
+import com.topz.karaoke.ui.StartScreen
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 
 class MainActivity : ComponentActivity() {
 
@@ -33,7 +38,13 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             KaraokeTheme {
-                KaraokeRoot(vm = vm, onRequestAccess = ::requestAccess)
+                // Lumalabas sa bawat bagong bukas; hindi umuulit kapag ni-rotate ang phone.
+                var started by rememberSaveable { mutableStateOf(false) }
+                if (started) {
+                    KaraokeRoot(vm = vm, onRequestAccess = ::requestAccess)
+                } else {
+                    StartScreen(onStart = { started = true })
+                }
             }
         }
     }

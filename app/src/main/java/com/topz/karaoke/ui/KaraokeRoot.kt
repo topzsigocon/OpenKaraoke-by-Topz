@@ -244,7 +244,7 @@ private fun AppHeader() {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconText("🎤", fontSize = 22.sp)
+        IconText("🎤", color = KColors.Gold, fontSize = 22.sp)
         Text(
             text = "  OpenKaraoke",
             color = KColors.Gold,
