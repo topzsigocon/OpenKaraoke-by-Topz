@@ -199,23 +199,9 @@ class SettingsStore(context: Context) : SongPrefsStore {
     fun setLyricsLetterSpacing(v: Float) { prefs.edit().putFloat("lyrics_letter_spacing", v.coerceIn(-1f, 4f)).apply() }
     fun getLyricsVerticalOffset(): Int = prefs.getInt("lyrics_vertical_offset", 0).coerceIn(-120, 120)
     fun setLyricsVerticalOffset(v: Int) { prefs.edit().putInt("lyrics_vertical_offset", v).apply() }
-    fun getCustomFontName(): String? = prefs.getString("custom_font_name", null)
-    fun setCustomFontName(v: String) { prefs.edit().putString("custom_font_name", v).apply() }
     fun getLyricsLineSpacing(): Int = prefs.getInt("lyrics_line_spacing", 0).coerceIn(0, 40)
     fun setLyricsLineSpacing(v: Int) { prefs.edit().putInt("lyrics_line_spacing", v.coerceIn(0, 40)).apply() }
     fun setLyricsOutline(v: LyricsOutline) = putEnum("lyrics_outline", v)
-    fun getCurrentLyricsTextColor(): LyricsTextColor = enumPref("current_lyrics_text_color", LyricsTextColor.WHITE)
-    fun setCurrentLyricsTextColor(v: LyricsTextColor) = putEnum("current_lyrics_text_color", v)
-    fun getUpcomingLyricsTextColor(): LyricsTextColor = enumPref("upcoming_lyrics_text_color", LyricsTextColor.WHITE)
-    fun setUpcomingLyricsTextColor(v: LyricsTextColor) = putEnum("upcoming_lyrics_text_color", v)
-    fun getShadowColor(): LyricsTextColor = enumPref("lyrics_shadow_color", LyricsTextColor.BLACK)
-    fun setShadowColor(v: LyricsTextColor) = putEnum("lyrics_shadow_color", v)
-    fun getCurrentLyricsScale(): Float = prefs.getFloat("current_lyrics_scale", 1f).coerceIn(0.6f, 1.6f)
-    fun setCurrentLyricsScale(v: Float) { prefs.edit().putFloat("current_lyrics_scale", v.coerceIn(0.6f, 1.6f)).apply() }
-    fun getUpcomingLyricsScale(): Float = prefs.getFloat("upcoming_lyrics_scale", 0.6f).coerceIn(0.3f, 1.2f)
-    fun setUpcomingLyricsScale(v: Float) { prefs.edit().putFloat("upcoming_lyrics_scale", v.coerceIn(0.3f, 1.2f)).apply() }
-    fun getUpcomingLyricsOpacity(): Float = prefs.getFloat("upcoming_lyrics_opacity", 0.75f).coerceIn(0.2f, 1f)
-    fun setUpcomingLyricsOpacity(v: Float) { prefs.edit().putFloat("upcoming_lyrics_opacity", v.coerceIn(0.2f, 1f)).apply() }
 
     fun getRepeatMode(): RepeatMode = enumPref("repeat_mode", RepeatMode.OFF)
     fun setRepeatMode(v: RepeatMode) = putEnum("repeat_mode", v)

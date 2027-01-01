@@ -6,7 +6,6 @@ import com.topz.karaoke.data.RepeatMode
 import com.topz.karaoke.data.OrientationLock
 import com.topz.karaoke.data.LyricsOutline
 import com.topz.karaoke.data.LyricsFont
-import com.topz.karaoke.data.LyricsTextColor
 import com.topz.karaoke.data.BackupManager
 import android.app.Application
 import android.media.AudioManager
@@ -175,26 +174,8 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     val videoActive: Boolean
         get() = videoEnabled && performanceMode != PerformanceMode.ECONOMY
 
-    var currentLyricsTextColor by mutableStateOf(settings.getCurrentLyricsTextColor())
-        private set
-    var upcomingLyricsTextColor by mutableStateOf(settings.getUpcomingLyricsTextColor())
-        private set
-    var lyricsShadowColor by mutableStateOf(settings.getShadowColor())
-        private set
-    var currentLyricsScale by mutableStateOf(settings.getCurrentLyricsScale())
-        private set
-    var upcomingLyricsScale by mutableStateOf(settings.getUpcomingLyricsScale())
-        private set
-    var upcomingLyricsOpacity by mutableStateOf(settings.getUpcomingLyricsOpacity())
-        private set
-
-    init {
-        CustomLyricsFont.load(app)
-    }
-
     val karaokeStyle: KaraokeStyle
-        get() = KaraokeStyle(lyricsSize.scale(), highlightColor.toColor(), lyricsCase, lyricsOutline, lyricsFont, lyricsLetterSpacing, lyricsLineSpacing,
-            currentLyricsTextColor.toLyricsColor(), upcomingLyricsTextColor.toLyricsColor(), currentLyricsScale, upcomingLyricsScale, upcomingLyricsOpacity, lyricsShadowColor.toLyricsColor())
+        get() = KaraokeStyle(lyricsSize.scale(), highlightColor.toColor(), lyricsCase, lyricsOutline, lyricsFont, lyricsLetterSpacing, lyricsLineSpacing)
 
     /** Piniling charset ng lyrics; null = awtomatiko. */
     fun lyricsCharset(): Charset? =
@@ -431,23 +412,6 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ----- Mga dagdag na setting -----
-
-    fun chooseCurrentLyricsTextColor(value: LyricsTextColor) { currentLyricsTextColor = value; settings.setCurrentLyricsTextColor(value) }
-    fun chooseUpcomingLyricsTextColor(value: LyricsTextColor) { upcomingLyricsTextColor = value; settings.setUpcomingLyricsTextColor(value) }
-    var customFontName by mutableStateOf(settings.getCustomFontName())
-        private set
-    fun importLyricsFont(uri: android.net.Uri): Boolean {
-        val name = CustomLyricsFont.import(getApplication(), uri) ?: return false
-        customFontName = name
-        settings.setCustomFontName(name)
-        chooseLyricsFont(LyricsFont.CUSTOM)
-        return true
-    }
-
-    fun chooseLyricsShadowColor(value: LyricsTextColor) { lyricsShadowColor = value; settings.setShadowColor(value) }
-    fun changeCurrentLyricsScale(value: Float) { currentLyricsScale = value.coerceIn(0.6f, 1.6f); settings.setCurrentLyricsScale(currentLyricsScale) }
-    fun changeUpcomingLyricsScale(value: Float) { upcomingLyricsScale = value.coerceIn(0.3f, 1.2f); settings.setUpcomingLyricsScale(upcomingLyricsScale) }
-    fun changeUpcomingLyricsOpacity(value: Float) { upcomingLyricsOpacity = value.coerceIn(0.2f, 1f); settings.setUpcomingLyricsOpacity(upcomingLyricsOpacity) }
 
     fun chooseLyricsOutline(value: LyricsOutline) {
         lyricsOutline = value
