@@ -1,17 +1,22 @@
 package com.topz.karaoke.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.key
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -72,11 +77,28 @@ private val ENCODINGS = listOf(
 @Composable
 fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
     var picking by remember { mutableStateOf<FileKind?>(null) }
-    // Index ng bukas na kategorya; -1 = lahat sarado.
-    var open by rememberSaveable { mutableStateOf(-1) }
+    var selected by rememberSaveable { mutableStateOf(-1) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        // Laging kita kapag wala pang access, kahit sarado ang mga kategorya.
+    val categories = listOf(
+        uiText(vm.appLanguage, "General", "Pangkalahatan") to uiText(vm.appLanguage, "Language and backup", "Wika at backup"),
+        uiText(vm.appLanguage, "Library and storage", "Library at imbakan") to uiText(vm.appLanguage, "Folders, scan, sorting, encoding", "Folders, scan, pag-uuri, encoding"),
+        uiText(vm.appLanguage, "Karaoke display", "Itsura ng karaoke") to uiText(vm.appLanguage, "Lyrics, video, countdown, orientation", "Lyrics, video, countdown, orientation"),
+        uiText(vm.appLanguage, "Audio", "Tunog") to uiText(vm.appLanguage, "SoundFont, volume, performance, mic", "SoundFont, lakas, performance, mic"),
+        uiText(vm.appLanguage, "Playback and controller", "Playback at controller") to uiText(vm.appLanguage, "Queue, keypad, bubble, compact panel", "Queue, keypad, bubble, compact panel")
+    )
+
+    @Composable
+    fun categoryContent(index: Int) {
+        when (index) {
+            0 -> GeneralSettings(vm)
+            1 -> LibrarySettings(vm) { picking = it }
+            2 -> DisplaySettings(vm)
+            3 -> AudioSettings(vm)
+            4 -> PlaybackSettings(vm)
+        }
+    }
+
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp)) {
         if (!vm.hasAccess) {
             NoticeCard(
                 message = uiText(vm.appLanguage, "Storage access is required to read the SD card.", "Kailangan ng storage access para mabasa ang SD card."),
@@ -85,37 +107,95 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
             )
             Spacer(Modifier.height(12.dp))
         }
-        Category(
-            title = uiText(vm.appLanguage, "General", "Pangkalahatan"),
-            subtitle = uiText(vm.appLanguage, "Language and backup", "Wika at backup"),
-            expanded = open == 0,
-            onToggle = { open = if (open == 0) -1 else 0 }
-        ) { GeneralSettings(vm) }
-        Category(
-            title = uiText(vm.appLanguage, "Library and storage", "Library at imbakan"),
-            subtitle = uiText(vm.appLanguage, "Folders, scan, sorting, encoding", "Folders, scan, pag-uuri, encoding"),
-            expanded = open == 1,
-            onToggle = { open = if (open == 1) -1 else 1 }
-        ) { LibrarySettings(vm) { picking = it } }
-        Category(
-            title = uiText(vm.appLanguage, "Karaoke display", "Itsura ng karaoke"),
-            subtitle = uiText(vm.appLanguage, "Lyrics, video, countdown, orientation", "Lyrics, video, countdown, orientation"),
-            expanded = open == 2,
-            onToggle = { open = if (open == 2) -1 else 2 }
-        ) { DisplaySettings(vm) }
-        Category(
-            title = uiText(vm.appLanguage, "Audio", "Tunog"),
-            subtitle = uiText(vm.appLanguage, "SoundFont, volume, performance, mic", "SoundFont, lakas, performance, mic"),
-            expanded = open == 3,
-            onToggle = { open = if (open == 3) -1 else 3 }
-        ) { AudioSettings(vm) }
-        Category(
-            title = uiText(vm.appLanguage, "Playback and controller", "Playback at controller"),
-            subtitle = uiText(vm.appLanguage, "Queue, keypad, bubble, compact panel", "Queue, keypad, bubble, compact panel"),
-            expanded = open == 4,
-            onToggle = { open = if (open == 4) -1 else 4 }
-        ) { PlaybackSettings(vm) }
-        Spacer(Modifier.height(96.dp))
+
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val wide = maxWidth >= 680.dp
+            if (wide) {
+                // Sa sidebar layout, General ang nakapili kapag wala pang pinili.
+                val current = selected.coerceAtLeast(0)
+                Row(
+                    Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(
+                        Modifier.widthIn(min = 190.dp, max = 245.dp)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(KColors.NavySurface)
+                            .verticalScroll(rememberScrollState())
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            uiText(vm.appLanguage, "SETTINGS", "MGA SETTING"),
+                            color = KColors.CreamDim,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                        )
+                        categories.forEachIndexed { index, item ->
+                            SettingsNavigationItem(
+                                title = item.first,
+                                subtitle = item.second,
+                                selected = current == index,
+                                onClick = { selected = index }
+                            )
+                        }
+                    }
+                    // Hiwalay na scroll position ang bawat kategorya.
+                    key(current) {
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight()
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(KColors.NavySurface.copy(alpha = 0.42f))
+                                .verticalScroll(rememberScrollState())
+                                .padding(16.dp)
+                        ) {
+                            Text(categories[current].first, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                            Hint(categories[current].second)
+                            Spacer(Modifier.height(16.dp))
+                            categoryContent(current)
+                            Spacer(Modifier.height(96.dp))
+                        }
+                    }
+                }
+            } else {
+                if (selected < 0) {
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            uiText(vm.appLanguage, "Settings", "Mga Setting"),
+                            color = KColors.Gold,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Hint(uiText(vm.appLanguage, "Choose a category to manage your karaoke experience.", "Pumili ng kategorya para ayusin ang iyong karaoke experience."))
+                        categories.forEachIndexed { index, item ->
+                            SettingsCategoryCard(item.first, item.second) { selected = index }
+                        }
+                        Spacer(Modifier.height(96.dp))
+                    }
+                } else {
+                    // Back ng phone: bumalik sa listahan ng kategorya.
+                    BackHandler { selected = -1 }
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    ) {
+                        TextButton(onClick = { selected = -1 }) {
+                            Text("‹  " + uiText(vm.appLanguage, "All settings", "Lahat ng setting"), color = KColors.Gold)
+                        }
+                        Text(categories[selected].first, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Hint(categories[selected].second)
+                        Spacer(Modifier.height(14.dp))
+                        categoryContent(selected)
+                        Spacer(Modifier.height(96.dp))
+                    }
+                }
+            }
+        }
     }
 
     val kind = picking
@@ -134,28 +214,42 @@ fun SettingsScreen(vm: KaraokeViewModel, onRequestAccess: () -> Unit) {
 }
 
 @Composable
-private fun Category(title: String, subtitle: String, expanded: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
+private fun SettingsCategoryCard(title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(KColors.NavySurface)
-            .clickable(onClick = onToggle)
-            .padding(16.dp)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(title, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                Hint(subtitle)
-            }
-            Text(if (expanded) "▲" else "▼", color = KColors.Gold)
+        Box(
+            Modifier.clip(RoundedCornerShape(10.dp))
+                .background(KColors.Gold.copy(alpha = 0.13f))
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+            Text("›", color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, color = KColors.Gold, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+            Hint(subtitle)
         }
     }
-    // Nasa labas ng card ang laman para hindi magsara kapag napindot ang bakanteng puwang.
-    if (expanded) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 12.dp)) { content() }
+}
+
+@Composable
+private fun SettingsNavigationItem(title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) KColors.Gold.copy(alpha = 0.13f) else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp)
+    ) {
+        Text(title, color = if (selected) KColors.Gold else KColors.Cream, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
     }
-    Spacer(Modifier.height(10.dp))
 }
 
 @Composable
