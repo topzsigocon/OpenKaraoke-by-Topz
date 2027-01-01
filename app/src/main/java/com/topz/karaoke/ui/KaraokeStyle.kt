@@ -13,6 +13,7 @@ import com.topz.karaoke.data.HighlightColor
 import com.topz.karaoke.data.LyricsCase
 import com.topz.karaoke.data.LyricsSize
 import com.topz.karaoke.data.LyricsFont
+import com.topz.karaoke.data.LyricsTextColor
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -26,7 +27,13 @@ data class KaraokeStyle(
     val outline: LyricsOutline = LyricsOutline.MEDIUM,
     val font: LyricsFont = LyricsFont.DEFAULT,
     val letterSpacingSp: Float = 0f,
-    val lineSpacingDp: Int = 0
+    val lineSpacingDp: Int = 0,
+    val currentTextColor: Color = Color.White,
+    val upcomingTextColor: Color = Color(0xFFBFC7D5),
+    val currentScale: Float = 1f,
+    val upcomingScale: Float = 0.6f,
+    val upcomingOpacity: Float = 0.75f,
+    val shadowColor: Color = Color.Black
 )
 
 fun LyricsSize.scale(): Float = when (this) {
@@ -62,11 +69,11 @@ fun BubbleSide.alignment(): Alignment = when (this) {
 }
 
 /** Anino/outline ng lyrics. MEDIUM = kasalukuyang itsura. */
-fun LyricsOutline.shadow(): Shadow? = when (this) {
+fun LyricsOutline.shadow(color: Color = Color.Black): Shadow? = when (this) {
     LyricsOutline.NONE -> null
-    LyricsOutline.THIN -> Shadow(Color.Black, Offset(1f, 1f), 3f)
-    LyricsOutline.MEDIUM -> Shadow(Color.Black, Offset(2f, 2f), 6f)
-    LyricsOutline.THICK -> Shadow(Color.Black, Offset(3f, 3f), 10f)
+    LyricsOutline.THIN -> Shadow(color, Offset(1f, 1f), 3f)
+    LyricsOutline.MEDIUM -> Shadow(color, Offset(2f, 2f), 6f)
+    LyricsOutline.THICK -> Shadow(color, Offset(3f, 3f), 10f)
 }
 
 fun LyricsFont.toFontFamily(): FontFamily = when (this) {
@@ -74,5 +81,16 @@ fun LyricsFont.toFontFamily(): FontFamily = when (this) {
     // Sariling font ng app para hindi mapalitan ng system font ng phone.
     LyricsFont.SANS_SERIF -> FontFamily(Font(R.font.poppins_bold, FontWeight.Bold))
     LyricsFont.SERIF -> FontFamily(Font(R.font.crimson_bold, FontWeight.Bold))
+    LyricsFont.CUSTOM -> CustomLyricsFont.family ?: FontFamily.Default
     LyricsFont.MONOSPACE -> FontFamily(Font(R.font.liberation_mono_bold, FontWeight.Bold))
+}
+
+fun LyricsTextColor.toLyricsColor(): Color = when (this) {
+    LyricsTextColor.WHITE -> Color.White
+    LyricsTextColor.WARM_WHITE -> Color(0xFFFFF1D6)
+    LyricsTextColor.CYAN -> Color(0xFF4DD8FF)
+    LyricsTextColor.PINK -> Color(0xFFFF6EB4)
+    LyricsTextColor.GREEN -> Color(0xFF7CFF6B)
+    LyricsTextColor.GOLD -> KColors.Gold
+    LyricsTextColor.BLACK -> Color.Black
 }

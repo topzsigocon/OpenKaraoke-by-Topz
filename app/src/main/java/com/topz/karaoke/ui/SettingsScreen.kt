@@ -1,5 +1,7 @@
 package com.topz.karaoke.ui
 
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
@@ -58,6 +60,7 @@ import com.topz.karaoke.data.LyricsFont
 import com.topz.karaoke.data.LyricsOutline
 import com.topz.karaoke.data.LyricsPosition
 import com.topz.karaoke.data.LyricsSize
+import com.topz.karaoke.data.LyricsTextColor
 import com.topz.karaoke.data.OrientationLock
 import com.topz.karaoke.data.PerformanceMode
 import com.topz.karaoke.data.RepeatMode
@@ -485,6 +488,7 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
         onSelect = { vm.chooseLyricsFont(it) }
     )
     Hint(uiText(vm.appLanguage, "Default keeps the original appearance.", "Pinananatili ng Default ang dating itsura."))
+    ImportFontRow(vm)
     Spacer(Modifier.height(8.dp))
 
     Text(uiText(vm.appLanguage, "Letter spacing: ${String.format(java.util.Locale.US, "%.1f", vm.lyricsLetterSpacing)}", "Agwat ng mga letra: ${String.format(java.util.Locale.US, "%.1f", vm.lyricsLetterSpacing)}"), color = KColors.Cream, fontWeight = FontWeight.Bold)
@@ -498,6 +502,19 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
     Spacer(Modifier.height(8.dp))
 
     ColorChoiceRow(vm.appLanguage, vm.highlightColor) { vm.chooseHighlightColor(it) }
+    Spacer(Modifier.height(12.dp))
+    SectionTitle(uiText(vm.appLanguage, "Current line styling", "Itsura ng kasalukuyang linya"))
+    LyricsTextColorRow(vm.appLanguage, "Not-yet-sung color", "Kulay ng hindi pa nakakanta", vm.currentLyricsTextColor) { vm.chooseCurrentLyricsTextColor(it) }
+    Hint(uiText(vm.appLanguage, "A color that matches the highlight color is shown as white, so word-by-word progress stays visible.", "Puti ang ipapakita kapag kapareho ng highlight color, para kita pa rin ang pag-usad bawat salita."))
+    Text(uiText(vm.appLanguage, "Current line size: ${String.format(java.util.Locale.US, "%.0f", vm.currentLyricsScale * 100)}%", "Laki ng kasalukuyang linya: ${String.format(java.util.Locale.US, "%.0f", vm.currentLyricsScale * 100)}%"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    Slider(value = vm.currentLyricsScale, onValueChange = { vm.changeCurrentLyricsScale(it) }, valueRange = 0.6f..1.6f, colors = sliderColors())
+    Spacer(Modifier.height(8.dp))
+    SectionTitle(uiText(vm.appLanguage, "Upcoming line styling", "Itsura ng susunod na linya"))
+    LyricsTextColorRow(vm.appLanguage, "Upcoming text color", "Kulay ng susunod na lyrics", vm.upcomingLyricsTextColor) { vm.chooseUpcomingLyricsTextColor(it) }
+    Text(uiText(vm.appLanguage, "Upcoming line size: ${String.format(java.util.Locale.US, "%.0f", vm.upcomingLyricsScale * 100)}%", "Laki ng susunod na linya: ${String.format(java.util.Locale.US, "%.0f", vm.upcomingLyricsScale * 100)}%"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    Slider(value = vm.upcomingLyricsScale, onValueChange = { vm.changeUpcomingLyricsScale(it) }, valueRange = 0.3f..1.2f, colors = sliderColors())
+    Text(uiText(vm.appLanguage, "Upcoming line opacity: ${String.format(java.util.Locale.US, "%.0f", vm.upcomingLyricsOpacity * 100)}%", "Opacity ng susunod na linya: ${String.format(java.util.Locale.US, "%.0f", vm.upcomingLyricsOpacity * 100)}%"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    Slider(value = vm.upcomingLyricsOpacity, onValueChange = { vm.changeUpcomingLyricsOpacity(it) }, valueRange = 0.2f..1f, colors = sliderColors())
     Spacer(Modifier.height(8.dp))
 
     ChoiceRow(
@@ -526,6 +543,9 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
     )
     Spacer(Modifier.height(8.dp))
     Spacer(Modifier.height(16.dp))
+    LyricsTextColorRow(vm.appLanguage, "Shadow color", "Kulay ng shadow", vm.lyricsShadowColor) { vm.chooseLyricsShadowColor(it) }
+    Hint(uiText(vm.appLanguage, "The selected shadow color is applied to the existing shadow/outline thickness setting.", "Ginagamit ang napiling shadow color sa kasalukuyang shadow/outline thickness setting."))
+    Spacer(Modifier.height(12.dp))
         ChoiceRow(
             title = uiText(vm.appLanguage, "Lyrics layout", "Layout ng lyrics"),
             options = listOf(
@@ -867,6 +887,39 @@ private fun sliderColors() = SliderDefaults.colors(
     activeTrackColor = KColors.Gold,
     inactiveTrackColor = KColors.NavyLight
 )
+
+@Composable
+private fun ImportFontRow(vm: KaraokeViewModel) {
+    var failed by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) failed = !vm.importLyricsFont(uri)
+    }
+    val name = vm.customFontName
+    if (name != null && CustomLyricsFont.family != null) {
+        val active = vm.lyricsFont == LyricsFont.CUSTOM
+        OutlinedButton(onClick = { vm.chooseLyricsFont(LyricsFont.CUSTOM) }, modifier = Modifier.fillMaxWidth()) {
+            Text((if (active) uiText(vm.appLanguage, "In use: ", "Gamit: ") else uiText(vm.appLanguage, "Use: ", "Gamitin: ")) + name)
+        }
+    }
+    Button(onClick = { runCatching { picker.launch(arrayOf("*/*")) }.onFailure { failed = true } }) {
+        Text(uiText(vm.appLanguage, "Import font (.ttf / .otf)", "Mag-import ng font (.ttf / .otf)"))
+    }
+    if (failed) Hint(uiText(vm.appLanguage, "Could not import that file. Choose a valid TTF or OTF font.", "Hindi ma-import. Pumili ng valid na TTF o OTF font."))
+}
+
+@Composable
+private fun LyricsTextColorRow(language: String, englishTitle: String, taglishTitle: String, selected: LyricsTextColor, onSelect: (LyricsTextColor) -> Unit) {
+    Text(uiText(language, englishTitle, taglishTitle), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        for (choice in LyricsTextColor.values()) {
+            val color = choice.toLyricsColor()
+            Box(Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(color)
+                .border(if (choice == selected) 3.dp else 1.dp, if (choice == selected) KColors.Gold else KColors.CreamDim, RoundedCornerShape(8.dp))
+                .clickable { onSelect(choice) })
+        }
+    }
+    Text(uiText(language, "White · Warm · Cyan · Pink · Green · Gold · Black", "Puti · Warm · Cyan · Pink · Berde · Ginto · Itim"), color = KColors.CreamDim, style = MaterialTheme.typography.bodySmall)
+}
 
 /** Mga button na may mismong kulay ng highlight; ang napili ay may puting gilid. */
 @Composable

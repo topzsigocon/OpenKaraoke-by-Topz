@@ -42,4 +42,7 @@ enum class OrientationLock { AUTO, LANDSCAPE, PORTRAIT }
 enum class SongSort { NUMBER, TITLE, ARTIST }
 
 /** Font family for karaoke lyrics. DEFAULT preserves the existing appearance. */
-enum class LyricsFont { DEFAULT, SANS_SERIF, SERIF, MONOSPACE }
+enum class LyricsFont { DEFAULT, SANS_SERIF, SERIF, MONOSPACE, CUSTOM }
+
+/** Optional colors for current and upcoming lyric lines. */
+enum class LyricsTextColor { WHITE, WARM_WHITE, CYAN, PINK, GREEN, GOLD, BLACK }
