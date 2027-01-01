@@ -197,6 +197,8 @@ class SettingsStore(context: Context) : SongPrefsStore {
     fun setLyricsFont(v: com.topz.karaoke.data.LyricsFont) = putEnum("lyrics_font", v)
     fun getLyricsLetterSpacing(): Float = prefs.getFloat("lyrics_letter_spacing", 0f)
     fun setLyricsLetterSpacing(v: Float) { prefs.edit().putFloat("lyrics_letter_spacing", v.coerceIn(-1f, 4f)).apply() }
+    fun getLyricsVerticalOffset(): Int = prefs.getInt("lyrics_vertical_offset", 0).coerceIn(-120, 120)
+    fun setLyricsVerticalOffset(v: Int) { prefs.edit().putInt("lyrics_vertical_offset", v).apply() }
     fun getLyricsLineSpacing(): Int = prefs.getInt("lyrics_line_spacing", 0).coerceIn(0, 40)
     fun setLyricsLineSpacing(v: Int) { prefs.edit().putInt("lyrics_line_spacing", v.coerceIn(0, 40)).apply() }
     fun setLyricsOutline(v: LyricsOutline) = putEnum("lyrics_outline", v)

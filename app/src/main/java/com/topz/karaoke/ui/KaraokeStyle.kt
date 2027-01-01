@@ -13,7 +13,10 @@ import com.topz.karaoke.data.HighlightColor
 import com.topz.karaoke.data.LyricsCase
 import com.topz.karaoke.data.LyricsSize
 import com.topz.karaoke.data.LyricsFont
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.topz.karaoke.R
 
 /** Itsura ng lyrics sa Karaoke Mode. Ang mga default ay ang kasalukuyang itsura. */
 data class KaraokeStyle(
@@ -68,7 +71,8 @@ fun LyricsOutline.shadow(): Shadow? = when (this) {
 
 fun LyricsFont.toFontFamily(): FontFamily = when (this) {
     LyricsFont.DEFAULT -> FontFamily.Default
-    LyricsFont.SANS_SERIF -> FontFamily.SansSerif
-    LyricsFont.SERIF -> FontFamily.Serif
-    LyricsFont.MONOSPACE -> FontFamily.Monospace
+    // Sariling font ng app para hindi mapalitan ng system font ng phone.
+    LyricsFont.SANS_SERIF -> FontFamily(Font(R.font.poppins_bold, FontWeight.Bold))
+    LyricsFont.SERIF -> FontFamily(Font(R.font.crimson_bold, FontWeight.Bold))
+    LyricsFont.MONOSPACE -> FontFamily(Font(R.font.liberation_mono_bold, FontWeight.Bold))
 }

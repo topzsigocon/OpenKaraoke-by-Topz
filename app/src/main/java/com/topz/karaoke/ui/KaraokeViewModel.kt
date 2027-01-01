@@ -429,6 +429,13 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         settings.setLyricsLetterSpacing(lyricsLetterSpacing)
     }
 
+    var lyricsVerticalOffset by mutableStateOf(settings.getLyricsVerticalOffset())
+        private set
+    fun changeLyricsVerticalOffset(value: Int) {
+        lyricsVerticalOffset = value.coerceIn(-120, 120)
+        settings.setLyricsVerticalOffset(lyricsVerticalOffset)
+    }
+
     fun changeLyricsLineSpacing(value: Int) {
         lyricsLineSpacing = value.coerceIn(0, 40)
         settings.setLyricsLineSpacing(lyricsLineSpacing)

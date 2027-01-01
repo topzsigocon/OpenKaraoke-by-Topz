@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -95,8 +96,12 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
             } else {
                 // Position: Center (default) o Bottom
                 val atBottom = vm.lyricsPosition == LyricsPosition.BOTTOM
+                // Sabay na itinataas o ibinababa ang mga linya ng lyrics.
+                val shift = vm.lyricsVerticalOffset
                 Box(
-                    Modifier.fillMaxSize().padding(bottom = if (atBottom) 64.dp else 0.dp),
+                    Modifier.fillMaxSize()
+                        .padding(bottom = if (atBottom) (64 - shift).coerceAtLeast(0).dp else 0.dp)
+                        .offset(y = if (atBottom) 0.dp else shift.dp),
                     contentAlignment = if (atBottom) Alignment.BottomCenter else Alignment.Center
                 ) {
                     KaraokeLyrics(lyrics, position, vm.karaokeLayout, vm.lyricsAlignment, style = vm.karaokeStyle)

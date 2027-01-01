@@ -477,7 +477,7 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
         title = uiText(vm.appLanguage, "Font family", "Uri ng font"),
         options = listOf(
             LyricsFont.DEFAULT to "Default",
-            LyricsFont.SANS_SERIF to "Sans",
+            LyricsFont.SANS_SERIF to "Poppins",
             LyricsFont.SERIF to "Serif",
             LyricsFont.MONOSPACE to "Mono"
         ),
@@ -491,6 +491,9 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
     Slider(value = vm.lyricsLetterSpacing, onValueChange = { vm.changeLyricsLetterSpacing(it) }, valueRange = -1f..4f, steps = 9, colors = sliderColors())
     Text(uiText(vm.appLanguage, "Line spacing: ${vm.lyricsLineSpacing} dp", "Agwat ng mga linya: ${vm.lyricsLineSpacing} dp"), color = KColors.Cream, fontWeight = FontWeight.Bold)
     Slider(value = vm.lyricsLineSpacing.toFloat(), onValueChange = { vm.changeLyricsLineSpacing(it.roundToInt()) }, valueRange = 0f..40f, colors = sliderColors())
+    Text(uiText(vm.appLanguage, "Lyrics up / down: ${vm.lyricsVerticalOffset} dp", "Taas / baba ng lyrics: ${vm.lyricsVerticalOffset} dp"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    Slider(value = vm.lyricsVerticalOffset.toFloat(), onValueChange = { vm.changeLyricsVerticalOffset(it.roundToInt()) }, valueRange = -120f..120f, colors = sliderColors())
+    Hint(uiText(vm.appLanguage, "Moves both lines together; positive is lower. See it in Karaoke Mode. At the Bottom position it stops at the screen edge.", "Sabay na gumagalaw ang dalawang linya; pababa ang positibo. Makikita sa Karaoke Mode. Sa Bottom, titigil sa gilid ng screen."))
     Hint(uiText(vm.appLanguage, "These spacing controls affect the gap between letters and displayed lyric lines.", "Ina-adjust nito ang pagitan ng mga letra at pagitan ng mga ipinapakitang linya."))
     Spacer(Modifier.height(8.dp))
 
