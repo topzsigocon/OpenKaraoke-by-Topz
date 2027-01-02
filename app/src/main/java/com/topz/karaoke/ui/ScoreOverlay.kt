@@ -1,5 +1,9 @@
 package com.topz.karaoke.ui
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalContext
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -41,33 +45,43 @@ fun ScoreOverlay(vm: KaraokeViewModel) {
     var target by remember(result) { mutableStateOf(0) }
     val shown by animateIntAsState(target, tween(1500), label = "score")
     LaunchedEffect(result) { target = result.score }
+    val context = LocalContext.current
     DisposableEffect(result) {
-        val track = runCatching { playFanfare() }.getOrNull()
-        onDispose { runCatching { track?.release() } }
+        // Sariling tunog kung may na-import; kung wala o pumalya, ang built-in na fanfare.
+        val custom = ScoreSound.play(context)
+        val track = if (custom == null) runCatching { playFanfare() }.getOrNull() else null
+        onDispose {
+            runCatching { custom?.release() }
+            runCatching { track?.release() }
+        }
     }
+    // Nababasa kahit nasa ibabaw ng gumagalaw na video.
+    val textShadow = TextStyle(shadow = Shadow(Color.Black, Offset(2f, 3f), 14f))
 
     Column(
         Modifier
             .fillMaxSize()
-            .background(KColors.Navy.copy(alpha = 0.96f))
+            // Sa Karaoke Mode, manipis na tabing lang para tuloy ang kita sa video.
+            .background(if (vm.karaokeMode) Color.Black.copy(alpha = 0.35f) else KColors.Navy.copy(alpha = 0.94f))
             // Sinasalo ang lahat ng pindot; i-tap para magpatuloy agad.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { vm.dismissScore() }
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(result.title, color = KColors.Cream, fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 2)
-        Text("$shown", color = KColors.Gold, fontSize = 120.sp, fontWeight = FontWeight.Black)
+        Text(result.title, color = KColors.Cream, fontSize = 20.sp, style = textShadow, textAlign = TextAlign.Center, maxLines = 2)
+        Text("$shown", color = KColors.Gold, fontSize = 120.sp, fontWeight = FontWeight.Black, style = textShadow)
         val comment = when {
             result.score >= 95 -> uiText(vm.appLanguage, "Superstar!", "Pang-concert!")
             result.score >= 88 -> uiText(vm.appLanguage, "Excellent!", "Ang galing!")
             result.score >= 80 -> uiText(vm.appLanguage, "Great job!", "Mahusay!")
             else -> uiText(vm.appLanguage, "Nice try!", "Kaya pa 'yan!")
         }
-        Text(comment, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(comment, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, style = textShadow)
         Text(
             uiText(vm.appLanguage, "Tap to continue", "I-tap para magpatuloy"),
-            color = KColors.CreamDim,
+            color = KColors.Cream,
+            style = textShadow,
             modifier = Modifier.padding(top = 24.dp)
         )
     }

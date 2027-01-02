@@ -82,7 +82,8 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
     val position = (player.positionMs - vm.lyricsOffsetMs).coerceAtLeast(0L)
     var showQueue by remember { mutableStateOf(false) }
 
-    val showVideo = vm.videoActive && vm.videoFiles.isNotEmpty() && song != null &&
+    // Tuloy ang video habang nakalabas ang score.
+    val showVideo = vm.videoActive && vm.videoFiles.isNotEmpty() && (song != null || vm.scoreResult != null) &&
         player.status != PlayerStatus.ERROR
 
     Box(
@@ -100,7 +101,9 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
             contentAlignment = Alignment.Center
         ) {
             if (song == null) {
-                CenterMessage("🎤 OpenKaraoke", uiText(vm.appLanguage, "Tap the bubble (123) and enter the song number.", "I-tap ang bubble (123) at ilagay ang numero ng kanta."))
+                if (vm.scoreResult == null) {
+                    CenterMessage("🎤 OpenKaraoke", uiText(vm.appLanguage, "Tap the bubble (123) and enter the song number.", "I-tap ang bubble (123) at ilagay ang numero ng kanta."))
+                }
             } else if (player.status == PlayerStatus.ERROR) {
                 CenterMessage(uiText(vm.appLanguage, "Playback error", "May error sa playback"), player.errorMessage ?: "")
             } else if (player.introActive) {

@@ -723,6 +723,7 @@ private fun PlaybackSettings(vm: KaraokeViewModel) {
         uiText(vm.appLanguage, "For fun only: the score is random.", "Pang-aliw lang: random ang score."),
         vm.showScore
     ) { vm.toggleShowScore() }
+    if (vm.showScore) ScoreSoundRow(vm)
     Spacer(Modifier.height(16.dp))
 
     SectionTitle(uiText(vm.appLanguage, "Keypad", "Keypad"))
@@ -937,6 +938,27 @@ private fun sliderColors() = SliderDefaults.colors(
     activeTrackColor = KColors.Gold,
     inactiveTrackColor = KColors.NavyLight
 )
+
+@Composable
+private fun ScoreSoundRow(vm: KaraokeViewModel) {
+    var failed by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) failed = !vm.importScoreSound(uri)
+    }
+    Hint(
+        uiText(vm.appLanguage, "Score sound: ", "Tunog ng score: ") +
+            vm.scoreSoundName.ifEmpty { uiText(vm.appLanguage, "Built-in fanfare", "Built-in na fanfare") }
+    )
+    Button(onClick = { failed = false; runCatching { picker.launch(arrayOf("audio/*")) }.onFailure { failed = true } }) {
+        Text(uiText(vm.appLanguage, "Import score sound", "Mag-import ng tunog"))
+    }
+    if (vm.scoreSoundName.isNotEmpty()) {
+        OutlinedButton(onClick = { vm.removeScoreSound() }) {
+            Text(uiText(vm.appLanguage, "Use built-in fanfare", "Gamitin ang built-in"))
+        }
+    }
+    if (failed) Hint(uiText(vm.appLanguage, "Could not import. Choose a playable audio file up to 10 MB.", "Hindi ma-import. Pumili ng audio na hanggang 10 MB."))
+}
 
 @Composable
 private fun ImportFontRow(vm: KaraokeViewModel) {

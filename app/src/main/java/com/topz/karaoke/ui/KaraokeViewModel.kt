@@ -630,6 +630,20 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         private set
     private var scoreSkipped = false
 
+    var scoreSoundName by mutableStateOf(settings.getScoreSoundName())
+        private set
+    fun importScoreSound(uri: android.net.Uri): Boolean {
+        val name = ScoreSound.import(getApplication(), uri) ?: return false
+        scoreSoundName = name
+        settings.setScoreSoundName(name)
+        return true
+    }
+    fun removeScoreSound() {
+        ScoreSound.remove(getApplication())
+        scoreSoundName = ""
+        settings.setScoreSoundName("")
+    }
+
     fun dismissScore() { scoreSkipped = true }
 
     private fun handleSongFinished(finished: Song) {
