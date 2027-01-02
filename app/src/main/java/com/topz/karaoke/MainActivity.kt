@@ -17,6 +17,8 @@ import com.topz.karaoke.ui.KaraokeRoot
 import com.topz.karaoke.ui.KaraokeTheme
 import com.topz.karaoke.ui.KaraokeViewModel
 import com.topz.karaoke.ui.StartScreen
+import com.topz.karaoke.ui.ScoreOverlay
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -41,7 +43,10 @@ class MainActivity : ComponentActivity() {
                 // Lumalabas sa bawat bagong bukas; hindi umuulit kapag ni-rotate ang phone.
                 var started by rememberSaveable { mutableStateOf(false) }
                 if (started) {
-                    KaraokeRoot(vm = vm, onRequestAccess = ::requestAccess)
+                    Box {
+                        KaraokeRoot(vm = vm, onRequestAccess = ::requestAccess)
+                        ScoreOverlay(vm)
+                    }
                 } else {
                     StartScreen(onStart = { started = true })
                 }

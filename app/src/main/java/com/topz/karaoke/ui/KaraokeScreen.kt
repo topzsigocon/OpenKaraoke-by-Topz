@@ -1,5 +1,6 @@
 package com.topz.karaoke.ui
 
+import com.topz.karaoke.data.RepeatMode
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeJoin
@@ -159,6 +160,28 @@ fun KaraokeScreen(vm: KaraokeViewModel) {
             if (vm.showQueueIndicator) {
                 OverlayChip("QUEUE: %02d".format(vm.queue.size), gold = true) { showQueue = true }
             }
+        }
+    }
+
+    // "Susunod" sa huling 15 segundo ng kanta.
+    // Isa pang layer sa loob ng parehong screen.
+    val upNext = vm.queue.firstOrNull()
+    val remaining = player.durationMs - player.positionMs
+    if (upNext != null && song != null && vm.repeatMode != RepeatMode.ONE &&
+        player.status == PlayerStatus.PLAYING && player.durationMs > 0L && remaining <= 15_000L
+    ) {
+        Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 64.dp), contentAlignment = Alignment.TopCenter) {
+            Text(
+                uiText(vm.appLanguage, "Up next: ${upNext.title}", "Susunod: ${upNext.title}"),
+                color = KColors.Gold,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            )
         }
     }
 

@@ -209,6 +209,8 @@ class SettingsStore(context: Context) : SongPrefsStore {
     fun setStrokeColor(v: LyricsTextColor) = putEnum("lyrics_stroke_color", v)
     fun getCustomStrokeHex(): String = prefs.getString("custom_stroke_hex", "") ?: ""
     fun setCustomStrokeHex(v: String) { prefs.edit().putString("custom_stroke_hex", v).apply() }
+    fun getShowScore(): Boolean = prefs.getBoolean("show_score", true)
+    fun setShowScore(v: Boolean) { prefs.edit().putBoolean("show_score", v).apply() }
     fun getSmoothLyrics(): Boolean = prefs.getBoolean("smooth_lyrics", true)
     fun setSmoothLyrics(v: Boolean) { prefs.edit().putBoolean("smooth_lyrics", v).apply() }
     fun getLyricsLineSpacing(): Int = prefs.getInt("lyrics_line_spacing", 0).coerceIn(0, 40)

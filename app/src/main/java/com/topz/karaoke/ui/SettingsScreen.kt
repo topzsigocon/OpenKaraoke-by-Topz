@@ -717,6 +717,12 @@ private fun PlaybackSettings(vm: KaraokeViewModel) {
         uiText(vm.appLanguage, "If the queue is empty, a random favorite (★) will play.", "Kapag walang laman ang queue, random favorite (★) ang tutugtog."),
         vm.autoPlayFavorites
     ) { vm.toggleAutoPlayFavorites() }
+    Spacer(Modifier.height(8.dp))
+    MoreSwitch(
+        uiText(vm.appLanguage, "Score after each song", "Score pagkatapos ng kanta"),
+        uiText(vm.appLanguage, "For fun only: the score is random.", "Pang-aliw lang: random ang score."),
+        vm.showScore
+    ) { vm.toggleShowScore() }
     Spacer(Modifier.height(16.dp))
 
     SectionTitle(uiText(vm.appLanguage, "Keypad", "Keypad"))

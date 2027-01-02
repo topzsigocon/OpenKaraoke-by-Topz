@@ -43,6 +43,8 @@ import com.topz.karaoke.storage.StorageProvider
 import com.topz.karaoke.storage.StoredFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.topz.karaoke.audio.PlayerStatus
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -617,7 +619,39 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Pagkatapos ng kanta: repeat (isa o buong queue), party mode (random na paborito), o susunod sa queue. */
+    var showScore by mutableStateOf(settings.getShowScore())
+        private set
+    fun toggleShowScore() {
+        showScore = !showScore
+        settings.setShowScore(showScore)
+    }
+
+    var scoreResult by mutableStateOf<ScoreResult?>(null)
+        private set
+    private var scoreSkipped = false
+
+    fun dismissScore() { scoreSkipped = true }
+
     private fun handleSongFinished(finished: Song) {
+        if (!showScore) {
+            advanceAfter(finished)
+            return
+        }
+        scoreSkipped = false
+        scoreResult = ScoreResult(finished.title, (75..100).random())
+        viewModelScope.launch {
+            // 8 segundo o hanggang i-tap. Kung may ibang kantang sinimulan, huwag nang lumipat.
+            var waited = 0
+            while (waited < 8000 && !scoreSkipped && player.status == PlayerStatus.IDLE) {
+                delay(100)
+                waited += 100
+            }
+            scoreResult = null
+            if (player.status == PlayerStatus.IDLE) advanceAfter(finished)
+        }
+    }
+
+    private fun advanceAfter(finished: Song) {
         when (repeatMode) {
             RepeatMode.ONE -> {
                 startSong(finished)
