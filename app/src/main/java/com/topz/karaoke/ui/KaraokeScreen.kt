@@ -1,5 +1,6 @@
 package com.topz.karaoke.ui
 
+import com.topz.karaoke.midi.mergeShortLines
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.graphicsLayer
@@ -70,7 +71,10 @@ import com.topz.karaoke.midi.Lyrics
 fun KaraokeScreen(vm: KaraokeViewModel) {
     val player = vm.player
     val song = player.song
-    val lyrics = player.lyrics
+    val merge = vm.mergeShortLines
+    val lyrics = remember(player.lyrics, merge) {
+        if (merge) player.lyrics?.mergeShortLines() else player.lyrics
+    }
     val position = (player.positionMs - vm.lyricsOffsetMs).coerceAtLeast(0L)
     var showQueue by remember { mutableStateOf(false) }
 

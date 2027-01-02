@@ -508,6 +508,12 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
         uiText(vm.appLanguage, "Words fill as they are sung, the current word glows, and the next line eases in.", "Napupuno ang salita habang kinakanta, umiilaw ang kasalukuyang salita, at dahan-dahang pumapasok ang susunod na linya."),
         vm.smoothLyrics
     ) { vm.toggleSmoothLyrics() }
+    Spacer(Modifier.height(8.dp))
+    MoreSwitch(
+        uiText(vm.appLanguage, "Merge short lines", "Pagsamahin ang maiikling linya"),
+        uiText(vm.appLanguage, "Joins short lines in Karaoke Mode so they change less often.", "Pinagdudugtong ang maiikling linya sa Karaoke Mode para hindi madalas magpalit."),
+        vm.mergeShortLines
+    ) { vm.toggleMergeShortLines() }
     Spacer(Modifier.height(12.dp))
     SectionTitle(uiText(vm.appLanguage, "Current line styling", "Itsura ng kasalukuyang linya"))
     LyricsTextColorRow(vm.appLanguage, "Not-yet-sung color", "Kulay ng hindi pa nakakanta", vm.currentLyricsTextColor) { vm.chooseCurrentLyricsTextColor(it) }

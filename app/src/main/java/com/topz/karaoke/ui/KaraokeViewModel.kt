@@ -199,6 +199,13 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         settings.setSmoothLyrics(smoothLyrics)
     }
 
+    var mergeShortLines by mutableStateOf(settings.getMergeShortLines())
+        private set
+    fun toggleMergeShortLines() {
+        mergeShortLines = !mergeShortLines
+        settings.setMergeShortLines(mergeShortLines)
+    }
+
     val karaokeStyle: KaraokeStyle
         get() = KaraokeStyle(lyricsSize.scale(), highlightColor.toColor(), lyricsCase, lyricsOutline, lyricsFont, lyricsLetterSpacing, lyricsLineSpacing,
             currentLyricsTextColor.toLyricsColor(), upcomingLyricsTextColor.toLyricsColor(), currentLyricsScale, upcomingLyricsScale, upcomingLyricsOpacity, lyricsShadowColor.toLyricsColor(), smoothLyrics)
