@@ -49,10 +49,14 @@ object LyricsExtractor {
         val tempoMap = TempoMap(midi.division, midi.tempos)
         val duration = tempoMap.tickToMs(midi.lengthTicks)
 
-        val lyricEvents = midi.texts.filter { it.kind == MidiFile.KIND_LYRIC && it.text.isNotBlank() }
+        // Isama ang mga event na line break lang ("\r" o "\n"). Blangko ang tingin ng isNotBlank()
+        // sa mga ito, kaya dati ay nawawala ang hiwalay ng linya at nagkakadikit ang mga salita.
+        val lyricEvents = midi.texts.filter {
+            it.kind == MidiFile.KIND_LYRIC && (it.text.isNotBlank() || it.text.any { c -> c == '\r' || c == '\n' })
+        }
         val source: List<MidiText>
         val kind: Lyrics.Source
-        if (lyricEvents.isNotEmpty()) {
+        if (lyricEvents.any { it.text.isNotBlank() }) {
             source = lyricEvents
             kind = Lyrics.Source.LYRIC_EVENTS
         } else {
