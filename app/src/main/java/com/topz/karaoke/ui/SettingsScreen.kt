@@ -32,6 +32,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -502,6 +503,7 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
     Spacer(Modifier.height(8.dp))
 
     ColorChoiceRow(vm.appLanguage, vm.highlightColor) { vm.chooseHighlightColor(it) }
+    HexColorField(uiText(vm.appLanguage, "Custom highlight HEX", "Sariling HEX ng highlight"), vm.customHighlightHex, vm.appLanguage, { vm.updateCustomHighlightHex(it) })
     Spacer(Modifier.height(12.dp))
     MoreSwitch(
         uiText(vm.appLanguage, "Smooth effects", "Smooth na effects"),
@@ -517,12 +519,14 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
     Spacer(Modifier.height(12.dp))
     SectionTitle(uiText(vm.appLanguage, "Current line styling", "Itsura ng kasalukuyang linya"))
     LyricsTextColorRow(vm.appLanguage, "Not-yet-sung color", "Kulay ng hindi pa nakakanta", vm.currentLyricsTextColor) { vm.chooseCurrentLyricsTextColor(it) }
+    HexColorField(uiText(vm.appLanguage, "Custom current-line HEX", "Sariling HEX ng kasalukuyang linya"), vm.customCurrentHex, vm.appLanguage, { vm.updateCustomCurrentHex(it) })
     Hint(uiText(vm.appLanguage, "A color that matches the highlight color is shown as white, so word-by-word progress stays visible.", "Puti ang ipapakita kapag kapareho ng highlight color, para kita pa rin ang pag-usad bawat salita."))
     Text(uiText(vm.appLanguage, "Current line size: ${String.format(java.util.Locale.US, "%.0f", vm.currentLyricsScale * 100)}%", "Laki ng kasalukuyang linya: ${String.format(java.util.Locale.US, "%.0f", vm.currentLyricsScale * 100)}%"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Slider(value = vm.currentLyricsScale, onValueChange = { vm.changeCurrentLyricsScale(it) }, valueRange = 0.6f..1.6f, colors = sliderColors())
     Spacer(Modifier.height(8.dp))
     SectionTitle(uiText(vm.appLanguage, "Upcoming line styling", "Itsura ng susunod na linya"))
     LyricsTextColorRow(vm.appLanguage, "Upcoming text color", "Kulay ng susunod na lyrics", vm.upcomingLyricsTextColor) { vm.chooseUpcomingLyricsTextColor(it) }
+    HexColorField(uiText(vm.appLanguage, "Custom upcoming-line HEX", "Sariling HEX ng susunod na linya"), vm.customUpcomingHex, vm.appLanguage, { vm.updateCustomUpcomingHex(it) })
     Text(uiText(vm.appLanguage, "Upcoming line size: ${String.format(java.util.Locale.US, "%.0f", vm.upcomingLyricsScale * 100)}%", "Laki ng susunod na linya: ${String.format(java.util.Locale.US, "%.0f", vm.upcomingLyricsScale * 100)}%"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Slider(value = vm.upcomingLyricsScale, onValueChange = { vm.changeUpcomingLyricsScale(it) }, valueRange = 0.3f..1.2f, colors = sliderColors())
     Text(uiText(vm.appLanguage, "Upcoming line opacity: ${String.format(java.util.Locale.US, "%.0f", vm.upcomingLyricsOpacity * 100)}%", "Opacity ng susunod na linya: ${String.format(java.util.Locale.US, "%.0f", vm.upcomingLyricsOpacity * 100)}%"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
@@ -556,7 +560,16 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
     Spacer(Modifier.height(8.dp))
     Spacer(Modifier.height(16.dp))
     LyricsTextColorRow(vm.appLanguage, "Shadow color", "Kulay ng shadow", vm.lyricsShadowColor) { vm.chooseLyricsShadowColor(it) }
+    HexColorField(uiText(vm.appLanguage, "Custom shadow HEX", "Sariling HEX ng shadow"), vm.customShadowHex, vm.appLanguage, { vm.updateCustomShadowHex(it) })
     Hint(uiText(vm.appLanguage, "The selected shadow color is applied to the existing shadow/outline thickness setting.", "Ginagamit ang napiling shadow color sa kasalukuyang shadow/outline thickness setting."))
+    Spacer(Modifier.height(12.dp))
+    MoreSwitch(
+        uiText(vm.appLanguage, "Extra lyric glow", "Dagdag na lyric glow"),
+        uiText(vm.appLanguage, "Adds an optional stronger glow to the currently sung word. Off by default; existing effects remain unchanged.", "Nagdaragdag ng mas matinding glow sa kasalukuyang binibigkas na salita. Naka-off bilang default; hindi binabago ang dating effects."),
+        vm.lyricsGlowEnabled
+    ) { vm.toggleLyricsGlow() }
+    Text(uiText(vm.appLanguage, "Glow intensity: ${vm.lyricsGlowIntensity.roundToInt()}", "Lakas ng glow: ${vm.lyricsGlowIntensity.roundToInt()}"), color = KColors.Cream, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    Slider(value = vm.lyricsGlowIntensity, onValueChange = { vm.changeLyricsGlowIntensity(it) }, valueRange = 0f..48f, enabled = vm.lyricsGlowEnabled, colors = sliderColors())
     Spacer(Modifier.height(12.dp))
         ChoiceRow(
             title = uiText(vm.appLanguage, "Lyrics layout", "Layout ng lyrics"),
@@ -917,6 +930,29 @@ private fun ImportFontRow(vm: KaraokeViewModel) {
         Text(uiText(vm.appLanguage, "Import font (.ttf / .otf)", "Mag-import ng font (.ttf / .otf)"))
     }
     if (failed) Hint(uiText(vm.appLanguage, "Could not import that file. Choose a valid TTF or OTF font.", "Hindi ma-import. Pumili ng valid na TTF o OTF font."))
+}
+
+@Composable
+private fun HexColorField(title: String, value: String, language: String, onChange: (String) -> Unit) {
+    val digits = value.removePrefix("#")
+    val valid = (digits.length == 6 || digits.length == 8) && digits.all { it.digitToIntOrNull(16) != null }
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(it.trim().take(9)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        isError = value.isNotEmpty() && !valid,
+        label = { Text(title) },
+        placeholder = { Text("#RRGGBB") },
+        colors = fieldColors()
+    )
+    Hint(
+        when {
+            value.isEmpty() -> uiText(language, "#RRGGBB or #AARRGGBB (AA = opacity). Blank uses the preset.", "#RRGGBB o #AARRGGBB (AA = opacity). Blanko = preset.")
+            valid -> uiText(language, "Custom color in use; it overrides the preset.", "Gamit ang sariling kulay sa halip na preset.")
+            else -> uiText(language, "Not a complete HEX yet; the preset is used.", "Hindi pa kumpletong HEX; preset muna ang gamit.")
+        }
+    )
 }
 
 @Composable

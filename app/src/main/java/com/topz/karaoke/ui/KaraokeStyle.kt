@@ -34,7 +34,9 @@ data class KaraokeStyle(
     val upcomingScale: Float = 0.6f,
     val upcomingOpacity: Float = 0.75f,
     val shadowColor: Color = Color.Black,
-    val smooth: Boolean = true
+    val smooth: Boolean = true,
+    val glowEnabled: Boolean = false,
+    val glowIntensity: Float = 16f
 )
 
 fun LyricsSize.scale(): Float = when (this) {

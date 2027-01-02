@@ -232,12 +232,20 @@ private fun KaraokeLine(
     }
     var wordStart = true
     // Kapag kapareho ng highlight ang kulay ng hindi pa nakakanta, puti ang gagamitin.
-    val unsung = if (style.currentTextColor == style.highlight) Color.White else style.currentTextColor
-    val waiting = if (style.upcomingTextColor == style.highlight) Color.White else style.upcomingTextColor
+    // Ihambing ang RGB lang. Kung puti mismo ang highlight, abo ang pamalit para kita pa rin ang pag-usad.
+    fun visible(c: Color): Color =
+        if (c.copy(alpha = 1f) != style.highlight.copy(alpha = 1f)) c
+        else if (style.highlight.copy(alpha = 1f) == Color.White) Color(0xFF9E9E9E)
+        else Color.White
+    val unsung = visible(style.currentTextColor)
+    val waiting = visible(style.upcomingTextColor)
     val waitingAlpha = style.upcomingOpacity + (1f - style.upcomingOpacity) * approach
     val glow = if (style.shadowColor == Color.Black) style.highlight else style.shadowColor
     // Bilang ng karakter na napuno na (may bahagi para sa salitang kinakanta).
     var filled = 0f
+    // Saklaw ng salitang kinakanta ngayon (para sa extra glow).
+    var activeStart = 0
+    var activeEnd = 0
     val text = buildAnnotatedString {
         line.words.forEachIndexed { i, w ->
             val shown = LyricText.format(w.text, style.caseMode, wordStart)
@@ -249,10 +257,14 @@ private fun KaraokeLine(
                 end <= w.timeMs -> 1f
                 else -> ((position - w.timeMs).toFloat() / (end - w.timeMs)).coerceIn(0f, 1f)
             }
+            if (highlight && position >= w.timeMs && position < end) {
+                activeStart = length
+                activeEnd = length + shown.trimEnd().length
+            }
             if (progress > 0f) filled = length + shown.trimEnd().length * progress
             val singing = style.smooth && progress > 0f && progress < 1f
             val color = when {
-                !highlight -> waiting.copy(alpha = waitingAlpha)
+                !highlight -> waiting.copy(alpha = waiting.alpha * waitingAlpha)
                 !style.smooth && position >= w.timeMs -> style.highlight
                 else -> unsung
             }
@@ -286,6 +298,22 @@ private fun KaraokeLine(
             }
         }
     ) {
+        if (style.glowEnabled && style.glowIntensity > 0f && activeEnd > activeStart) {
+            // Nasa likod ng lyrics: ang salitang kinakanta lang ang nakikita. Mas mataas = mas malapad at mas makapal.
+            val strength = style.glowIntensity / 48f
+            val halo = buildAnnotatedString {
+                append(text.text)
+                addStyle(SpanStyle(color = Color.Transparent), 0, text.text.length)
+                addStyle(SpanStyle(color = glow, shadow = Shadow(glow, Offset.Zero, 12f + 24f * strength)), activeStart, activeEnd)
+            }
+            repeat(1 + (strength * 3f).toInt()) {
+                Text(
+                    text = halo,
+                    style = textStyle.copy(shadow = null),
+                    modifier = Modifier.fillMaxWidth().clearAndSetSemantics { }
+                )
+            }
+        }
         Text(text = text, style = textStyle, modifier = Modifier.fillMaxWidth(), onTextLayout = { layout = it })
         if (style.smooth && filled > 0f) {
             // Kopya sa kulay ng highlight, ipinapakita lang hanggang sa napuno na.

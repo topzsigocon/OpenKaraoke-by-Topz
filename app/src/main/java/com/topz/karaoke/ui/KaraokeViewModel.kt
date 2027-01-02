@@ -1,5 +1,7 @@
 package com.topz.karaoke.ui
 
+import android.graphics.Color as AndroidColor
+
 import com.topz.karaoke.data.SongSorting
 import com.topz.karaoke.data.SongSort
 import com.topz.karaoke.data.RepeatMode
@@ -188,6 +190,28 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     var upcomingLyricsOpacity by mutableStateOf(settings.getUpcomingLyricsOpacity())
         private set
 
+    var customHighlightHex by mutableStateOf(settings.getCustomHighlightHex())
+        private set
+    var customCurrentHex by mutableStateOf(settings.getCustomCurrentHex())
+        private set
+    var customUpcomingHex by mutableStateOf(settings.getCustomUpcomingHex())
+        private set
+    var customShadowHex by mutableStateOf(settings.getCustomShadowHex())
+        private set
+    var lyricsGlowEnabled by mutableStateOf(settings.getLyricsGlowEnabled())
+        private set
+    var lyricsGlowIntensity by mutableStateOf(settings.getLyricsGlowIntensity())
+        private set
+
+    private fun parsedHex(value: String, fallback: androidx.compose.ui.graphics.Color): androidx.compose.ui.graphics.Color =
+        try { if (value.isBlank()) fallback else androidx.compose.ui.graphics.Color(AndroidColor.parseColor("#" + value.removePrefix("#"))) } catch (_: IllegalArgumentException) { fallback }
+
+    fun updateCustomHighlightHex(value: String) { customHighlightHex = value; settings.setCustomHighlightHex(value) }
+    fun updateCustomCurrentHex(value: String) { customCurrentHex = value; settings.setCustomCurrentHex(value) }
+    fun updateCustomUpcomingHex(value: String) { customUpcomingHex = value; settings.setCustomUpcomingHex(value) }
+    fun updateCustomShadowHex(value: String) { customShadowHex = value; settings.setCustomShadowHex(value) }
+    fun toggleLyricsGlow() { lyricsGlowEnabled = !lyricsGlowEnabled; settings.setLyricsGlowEnabled(lyricsGlowEnabled) }
+    fun changeLyricsGlowIntensity(value: Float) { lyricsGlowIntensity = value.coerceIn(0f, 48f); settings.setLyricsGlowIntensity(lyricsGlowIntensity) }
     init {
         CustomLyricsFont.load(app)
     }
@@ -207,8 +231,8 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     val karaokeStyle: KaraokeStyle
-        get() = KaraokeStyle(lyricsSize.scale(), highlightColor.toColor(), lyricsCase, lyricsOutline, lyricsFont, lyricsLetterSpacing, lyricsLineSpacing,
-            currentLyricsTextColor.toLyricsColor(), upcomingLyricsTextColor.toLyricsColor(), currentLyricsScale, upcomingLyricsScale, upcomingLyricsOpacity, lyricsShadowColor.toLyricsColor(), smoothLyrics)
+        get() = KaraokeStyle(lyricsSize.scale(), parsedHex(customHighlightHex, highlightColor.toColor()), lyricsCase, lyricsOutline, lyricsFont, lyricsLetterSpacing, lyricsLineSpacing,
+            parsedHex(customCurrentHex, currentLyricsTextColor.toLyricsColor()), parsedHex(customUpcomingHex, upcomingLyricsTextColor.toLyricsColor()), currentLyricsScale, upcomingLyricsScale, upcomingLyricsOpacity, parsedHex(customShadowHex, lyricsShadowColor.toLyricsColor()), smoothLyrics, lyricsGlowEnabled, lyricsGlowIntensity)
 
     /** Piniling charset ng lyrics; null = awtomatiko. */
     fun lyricsCharset(): Charset? =
@@ -351,6 +375,8 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun chooseHighlightColor(value: HighlightColor) {
+        customHighlightHex = ""
+        settings.setCustomHighlightHex("")
         highlightColor = value
         settings.setHighlightColor(value)
     }
@@ -446,8 +472,8 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
 
     // ----- Mga dagdag na setting -----
 
-    fun chooseCurrentLyricsTextColor(value: LyricsTextColor) { currentLyricsTextColor = value; settings.setCurrentLyricsTextColor(value) }
-    fun chooseUpcomingLyricsTextColor(value: LyricsTextColor) { upcomingLyricsTextColor = value; settings.setUpcomingLyricsTextColor(value) }
+    fun chooseCurrentLyricsTextColor(value: LyricsTextColor) { currentLyricsTextColor = value; customCurrentHex = ""; settings.setCustomCurrentHex(""); settings.setCurrentLyricsTextColor(value) }
+    fun chooseUpcomingLyricsTextColor(value: LyricsTextColor) { upcomingLyricsTextColor = value; customUpcomingHex = ""; settings.setCustomUpcomingHex(""); settings.setUpcomingLyricsTextColor(value) }
     var customFontName by mutableStateOf(settings.getCustomFontName())
         private set
     fun importLyricsFont(uri: android.net.Uri): Boolean {
@@ -458,7 +484,7 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
-    fun chooseLyricsShadowColor(value: LyricsTextColor) { lyricsShadowColor = value; settings.setShadowColor(value) }
+    fun chooseLyricsShadowColor(value: LyricsTextColor) { lyricsShadowColor = value; customShadowHex = ""; settings.setCustomShadowHex(""); settings.setShadowColor(value) }
     fun changeCurrentLyricsScale(value: Float) { currentLyricsScale = value.coerceIn(0.6f, 1.6f); settings.setCurrentLyricsScale(currentLyricsScale) }
     fun changeUpcomingLyricsScale(value: Float) { upcomingLyricsScale = value.coerceIn(0.3f, 1.2f); settings.setUpcomingLyricsScale(upcomingLyricsScale) }
     fun changeUpcomingLyricsOpacity(value: Float) { upcomingLyricsOpacity = value.coerceIn(0.2f, 1f); settings.setUpcomingLyricsOpacity(upcomingLyricsOpacity) }

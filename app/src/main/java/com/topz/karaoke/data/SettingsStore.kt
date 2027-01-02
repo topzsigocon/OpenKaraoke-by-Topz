@@ -214,6 +214,20 @@ class SettingsStore(context: Context) : SongPrefsStore {
     fun setUpcomingLyricsTextColor(v: LyricsTextColor) = putEnum("upcoming_lyrics_text_color", v)
     fun getShadowColor(): LyricsTextColor = enumPref("lyrics_shadow_color", LyricsTextColor.BLACK)
     fun setShadowColor(v: LyricsTextColor) = putEnum("lyrics_shadow_color", v)
+    // Custom HEX colors are optional overrides; empty means use the existing preset.
+    fun getCustomHighlightHex(): String = prefs.getString("custom_highlight_hex", "") ?: ""
+    fun setCustomHighlightHex(v: String) { prefs.edit().putString("custom_highlight_hex", v).apply() }
+    fun getCustomCurrentHex(): String = prefs.getString("custom_current_hex", "") ?: ""
+    fun setCustomCurrentHex(v: String) { prefs.edit().putString("custom_current_hex", v).apply() }
+    fun getCustomUpcomingHex(): String = prefs.getString("custom_upcoming_hex", "") ?: ""
+    fun setCustomUpcomingHex(v: String) { prefs.edit().putString("custom_upcoming_hex", v).apply() }
+    fun getCustomShadowHex(): String = prefs.getString("custom_shadow_hex", "") ?: ""
+    fun setCustomShadowHex(v: String) { prefs.edit().putString("custom_shadow_hex", v).apply() }
+    fun getLyricsGlowEnabled(): Boolean = prefs.getBoolean("lyrics_glow_enabled", false)
+    fun setLyricsGlowEnabled(v: Boolean) { prefs.edit().putBoolean("lyrics_glow_enabled", v).apply() }
+    fun getLyricsGlowIntensity(): Float = prefs.getFloat("lyrics_glow_intensity", 16f).coerceIn(0f, 48f)
+    fun setLyricsGlowIntensity(v: Float) { prefs.edit().putFloat("lyrics_glow_intensity", v.coerceIn(0f, 48f)).apply() }
+
     fun getCurrentLyricsScale(): Float = prefs.getFloat("current_lyrics_scale", 1f).coerceIn(0.6f, 1.6f)
     fun setCurrentLyricsScale(v: Float) { prefs.edit().putFloat("current_lyrics_scale", v.coerceIn(0.6f, 1.6f)).apply() }
     fun getUpcomingLyricsScale(): Float = prefs.getFloat("upcoming_lyrics_scale", 0.6f).coerceIn(0.3f, 1.2f)
