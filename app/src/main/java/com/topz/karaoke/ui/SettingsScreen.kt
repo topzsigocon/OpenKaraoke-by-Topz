@@ -1,5 +1,6 @@
 package com.topz.karaoke.ui
 
+import com.topz.karaoke.data.LyricsStroke
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.ui.unit.Dp
@@ -547,7 +548,25 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
     Spacer(Modifier.height(8.dp))
 
     ChoiceRow(
-        title = uiText(vm.appLanguage, "Text shadow/outline", "Anino/outline ng letra"),
+        title = uiText(vm.appLanguage, "Text outline", "Outline ng letra"),
+        options = listOf(
+            LyricsStroke.OFF to uiText(vm.appLanguage, "Off", "Wala"),
+            LyricsStroke.THIN to uiText(vm.appLanguage, "Thin", "Manipis"),
+            LyricsStroke.MEDIUM to uiText(vm.appLanguage, "Medium", "Katamtaman"),
+            LyricsStroke.THICK to uiText(vm.appLanguage, "Thick", "Makapal")
+        ),
+        selected = vm.lyricsStroke,
+        onSelect = { vm.chooseLyricsStroke(it) }
+    )
+    if (vm.lyricsStroke != LyricsStroke.OFF) {
+        Spacer(Modifier.height(8.dp))
+        LyricsTextColorRow(vm.appLanguage, "Outline color", "Kulay ng outline", vm.lyricsStrokeColor) { vm.chooseLyricsStrokeColor(it) }
+        HexColorField(uiText(vm.appLanguage, "Custom outline HEX", "Sariling HEX ng outline"), vm.customStrokeHex, vm.appLanguage, { vm.updateCustomStrokeHex(it) })
+    }
+    Spacer(Modifier.height(12.dp))
+
+    ChoiceRow(
+        title = uiText(vm.appLanguage, "Text shadow", "Anino ng letra"),
         options = listOf(
             LyricsOutline.NONE to uiText(vm.appLanguage, "None", "Wala"),
             LyricsOutline.THIN to uiText(vm.appLanguage, "Thin", "Manipis"),
@@ -561,7 +580,7 @@ private fun LyricsSettings(vm: KaraokeViewModel, showPreview: Boolean = true) {
     Spacer(Modifier.height(16.dp))
     LyricsTextColorRow(vm.appLanguage, "Shadow color", "Kulay ng shadow", vm.lyricsShadowColor) { vm.chooseLyricsShadowColor(it) }
     HexColorField(uiText(vm.appLanguage, "Custom shadow HEX", "Sariling HEX ng shadow"), vm.customShadowHex, vm.appLanguage, { vm.updateCustomShadowHex(it) })
-    Hint(uiText(vm.appLanguage, "The selected shadow color is applied to the existing shadow/outline thickness setting.", "Ginagamit ang napiling shadow color sa kasalukuyang shadow/outline thickness setting."))
+    Hint(uiText(vm.appLanguage, "The selected color applies to the text shadow above.", "Para sa anino ng letra sa itaas ang napiling kulay."))
     Spacer(Modifier.height(12.dp))
     MoreSwitch(
         uiText(vm.appLanguage, "Extra lyric glow", "Dagdag na lyric glow"),

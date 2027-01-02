@@ -1,5 +1,6 @@
 package com.topz.karaoke.ui
 
+import com.topz.karaoke.data.LyricsStroke
 import android.graphics.Color as AndroidColor
 
 import com.topz.karaoke.data.SongSorting
@@ -230,9 +231,23 @@ class KaraokeViewModel(app: Application) : AndroidViewModel(app) {
         settings.setMergeShortLines(mergeShortLines)
     }
 
+    var lyricsStroke by mutableStateOf(settings.getLyricsStroke())
+        private set
+    var lyricsStrokeColor by mutableStateOf(settings.getStrokeColor())
+        private set
+    var customStrokeHex by mutableStateOf(settings.getCustomStrokeHex())
+        private set
+    fun chooseLyricsStroke(value: LyricsStroke) { lyricsStroke = value; settings.setLyricsStroke(value) }
+    fun chooseLyricsStrokeColor(value: LyricsTextColor) {
+        lyricsStrokeColor = value; settings.setStrokeColor(value)
+        updateCustomStrokeHex("")
+    }
+    fun updateCustomStrokeHex(value: String) { customStrokeHex = value; settings.setCustomStrokeHex(value) }
+
     val karaokeStyle: KaraokeStyle
         get() = KaraokeStyle(lyricsSize.scale(), parsedHex(customHighlightHex, highlightColor.toColor()), lyricsCase, lyricsOutline, lyricsFont, lyricsLetterSpacing, lyricsLineSpacing,
-            parsedHex(customCurrentHex, currentLyricsTextColor.toLyricsColor()), parsedHex(customUpcomingHex, upcomingLyricsTextColor.toLyricsColor()), currentLyricsScale, upcomingLyricsScale, upcomingLyricsOpacity, parsedHex(customShadowHex, lyricsShadowColor.toLyricsColor()), smoothLyrics, lyricsGlowEnabled, lyricsGlowIntensity)
+            parsedHex(customCurrentHex, currentLyricsTextColor.toLyricsColor()), parsedHex(customUpcomingHex, upcomingLyricsTextColor.toLyricsColor()), currentLyricsScale, upcomingLyricsScale, upcomingLyricsOpacity, parsedHex(customShadowHex, lyricsShadowColor.toLyricsColor()), smoothLyrics, lyricsGlowEnabled, lyricsGlowIntensity,
+            lyricsStroke.widthDp(), parsedHex(customStrokeHex, lyricsStrokeColor.toLyricsColor()))
 
     /** Piniling charset ng lyrics; null = awtomatiko. */
     fun lyricsCharset(): Charset? =

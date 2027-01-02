@@ -1,5 +1,6 @@
 package com.topz.karaoke.ui
 
+import com.topz.karaoke.data.LyricsStroke
 import com.topz.karaoke.data.LyricsOutline
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
@@ -36,8 +37,17 @@ data class KaraokeStyle(
     val shadowColor: Color = Color.Black,
     val smooth: Boolean = true,
     val glowEnabled: Boolean = false,
-    val glowIntensity: Float = 16f
+    val glowIntensity: Float = 16f,
+    val strokeWidthDp: Float = 0f,
+    val strokeColor: Color = Color.Black
 )
+
+fun LyricsStroke.widthDp(): Float = when (this) {
+    LyricsStroke.OFF -> 0f
+    LyricsStroke.THIN -> 2f
+    LyricsStroke.MEDIUM -> 3.5f
+    LyricsStroke.THICK -> 5f
+}
 
 fun LyricsSize.scale(): Float = when (this) {
     LyricsSize.SMALL -> 0.8f

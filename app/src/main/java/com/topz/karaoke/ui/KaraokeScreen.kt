@@ -1,5 +1,8 @@
 package com.topz.karaoke.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
 import com.topz.karaoke.midi.mergeShortLines
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -314,7 +317,26 @@ private fun KaraokeLine(
                 )
             }
         }
-        Text(text = text, style = textStyle, modifier = Modifier.fillMaxWidth(), onTextLayout = { layout = it })
+        val outlined = style.strokeWidthDp > 0f
+        if (outlined) {
+            // Nasa likod ng letra ang guhit, kaya ang labas na kalahati lang ang kita. Dito na rin ang anino.
+            val widthPx = with(LocalDensity.current) { (style.strokeWidthDp * fontScale).dp.toPx() }
+            val fade = if (highlight) 1f else waitingAlpha
+            Text(
+                text = text.text,
+                style = textStyle.copy(
+                    color = style.strokeColor.copy(alpha = style.strokeColor.alpha * fade),
+                    drawStyle = Stroke(width = widthPx, join = StrokeJoin.Round)
+                ),
+                modifier = Modifier.fillMaxWidth().clearAndSetSemantics { }
+            )
+        }
+        Text(
+            text = text,
+            style = if (outlined) textStyle.copy(shadow = null) else textStyle,
+            modifier = Modifier.fillMaxWidth(),
+            onTextLayout = { layout = it }
+        )
         if (style.smooth && filled > 0f) {
             // Kopya sa kulay ng highlight, ipinapakita lang hanggang sa napuno na.
             Text(
